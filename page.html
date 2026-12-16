@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Бумажный фронт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" hidden>
+ <div id="vig"></div>
+ <div id="nums"></div><div id="arrows"></div>
+ <div class="tag" id="tl"><div id="hpt"></div><div class="bar"><i id="hpb"></i></div><div id="cash"></div><div id="streak"></div></div>
+ <div class="tag stencil" id="tc"></div>
+ <canvas id="map" width="176" height="128"></canvas>
+ <div id="slots"></div>
+ <div class="tag" id="ammo"></div>
+ <div id="boss" class="stencil" hidden><span id="bossname"></span><div class="bar"><i id="bossb"></i></div></div>
+ <div id="banner" class="stencil"></div>
+ <div id="hint" class="tag" hidden></div>
+</div>
+
+<div id="touch" hidden>
+ <div class="stick" id="sl" hidden><i></i></div><div class="stick" id="sr" hidden><i></i></div>
+ <button class="tb" id="bdash" aria-label="Рывок">💨</button><button class="tb" id="bnade" aria-label="Граната">💣</button>
+ <button class="tb" id="bswap" aria-label="Сменить оружие">🔁</button><button class="tb" id="brel" aria-label="Перезарядка">↻</button>
+ <button class="tb" id="bpause" aria-label="Пауза">❚❚</button>
+</div>
+
+<div class="screen" id="menu">
+ <div class="mwrap">
+  <div class="logo"><span class="tape stencil">★ Картонная война ★</span><b class="stencil">Бумажный</b><b class="stencil"><i>фронт</i></b></div>
+  <div class="modes">
+   <button class="mode cont" data-a="cont" id="bcont" hidden><img alt="" id="icc"><span><b class="stencil">Продолжить</b><small id="bconts"></small></span></button>
+   <button class="mode" data-a="start"><img alt="" id="ic1"><span><b class="stencil">Кампания</b><small>20 волн и 4 босса</small></span></button>
+   <button class="mode dark" data-a="free"><img alt="" id="ic2"><span><b class="stencil">Свободный режим</b><small>Орды врагов, свои правила</small></span></button>
+  </div>
+  <div class="row2"><span class="lbl">Сложность</span><div class="seg" data-seg="diff"><button data-v="0">Обычная</button><button data-v="1">Сложная</button><button data-v="2">Кошмар</button></div></div>
+  <div class="mini-row"><button class="sm" data-a="preset">Сохранение: волна 7</button><button class="sm" data-a="how">Как играть</button><button class="sm" data-a="settings">Настройки</button></div>
+  <p id="best"></p>
+ </div>
+ <div class="roster" id="roster"></div>
+</div>
+
+<div class="screen" id="how" hidden><div class="panel">
+ <h2 class="stencil">Как играть</h2>
+ <table>
+  <tr><td>Ходить</td><td>WASD / левый джойстик</td></tr>
+  <tr><td>Целиться и стрелять</td><td>мышь + ЛКМ / правый джойстик</td></tr>
+  <tr><td>Рывок (неуязвимость)</td><td>Пробел / 💨</td></tr>
+  <tr><td>Граната</td><td>G / 💣</td></tr>
+  <tr><td>Оружие</td><td>1–5, колесо / 🔁</td></tr>
+  <tr><td>Перезарядка</td><td>R / ↻</td></tr>
+  <tr><td>Пауза</td><td>Esc / ❚❚</td></tr>
+ </table>
+ <p style="margin-top:10px;max-width:520px">Золотые враги — элитные: крепче, но дают больше монет. Гармошка распадается на мелких, инженер ставит турели. Щитовика обходите сбоку или бросайте гранату. Красный луч означает, что снайпер целится. Красные бочки взрываются. После волны выберите карточку и загляните в магазин.</p>
+ <button class="btn stencil" data-a="back">Назад</button>
+</div></div>
+
+<div class="screen" id="settings" hidden><div class="panel">
+ <h2 class="stencil">Настройки</h2>
+ <label class="set">Звуки <input type="range" id="osfx" min="0" max="100"></label>
+ <label class="set">Музыка <input type="range" id="omus" min="0" max="100"></label>
+ <label class="set">Тряска камеры <input type="range" id="oshake" min="0" max="100"></label>
+ <label class="set">Качество <select id="oq"><option value="1">Высокое</option><option value="0">Низкое</option></select></label>
+ <button class="btn stencil" data-a="back">Готово</button>
+</div></div>
+
+<div class="screen" id="pause" hidden><div class="panel">
+ <h2 class="stencil">Пауза</h2>
+ <button class="btn main stencil" data-a="resume">Продолжить</button>
+ <button class="btn stencil" data-a="how">Как играть</button>
+ <button class="btn stencil" data-a="settings">Настройки</button>
+ <button class="btn stencil" data-a="again">Начать заново</button>
+ <p id="pnote" style="font-size:12px;margin-top:8px">Игра сохраняется в начале каждой волны</p>
+ <button class="btn stencil" data-a="menu">В меню</button>
+</div></div>
+
+<div class="screen" id="fsetup" hidden><div class="panel wide">
+ <h2 class="stencil">Свободный режим</h2>
+ <div class="pbody">
+  <section class="box"><h3>Враги <span><button class="mb" data-fq="all">Все</button><button class="mb" data-fq="none">Никого</button><button class="mb" data-fq="rand">Случайно</button></span></h3><div class="chips" id="chE"></div></section>
+  <section class="box"><h3>Боссы</h3><div class="chips" id="chB"></div>
+   <label class="set">Появление <select id="fboss"><option value="0">Не появляются</option><option value="1">Редко (раз в 2 мин)</option><option value="2">Часто (раз в минуту)</option><option value="3">Постоянно (раз в 30 с)</option></select></label></section>
+  <section class="box"><h3>Оружие</h3><div class="chips" id="chW"></div>
+   <label class="set">Уровень оружия <select id="fwl"><option value="0">0 (базовое)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 (максимум)</option></select></label>
+   <label class="set">Улучшения со старта <select id="fup"><option value="0">Нет</option><option value="1">Бывалый (8)</option><option value="2">Ветеран (20)</option><option value="3">Легенда (40)</option></select></label></section>
+  <section class="box"><h3>Правила</h3>
+   <label class="set">Врагов на поле <input type="range" id="fmax" min="10" max="150" step="5"><b class="val" id="fmaxv"></b></label>
+   <label class="set">Появление врагов <select id="frate"><option value="1">Медленно</option><option value="2">Обычно</option><option value="3">Быстро</option><option value="4">Лавина</option></select></label>
+   <div class="set">Сила врагов <div class="seg" data-seg="diff"><button data-v="0">Обычная</button><button data-v="1">Сложная</button><button data-v="2">Кошмар</button></div></div>
+   <label class="set">Бесконечные патроны <input type="checkbox" id="finf"></label>
+   <label class="set">Бессмертие <input type="checkbox" id="fgod"></label>
+   <label class="set">Золотые элитные враги <input type="checkbox" id="felite"></label>
+   <label class="set">Улучшение за каждые 50 убийств <input type="checkbox" id="fcards"></label></section>
+ </div>
+ <p id="fnote"></p>
+ <div class="foot"><button class="btn stencil" data-a="menu">Назад</button><button class="btn main stencil" data-a="gofree">В бой</button></div>
+</div></div>
+
+<div class="screen" id="pick" hidden><div class="panel">
+ <h2 class="stencil">Выберите улучшение</h2><div id="cards"></div>
+</div></div>
+
+<div class="screen" id="shop" hidden><div class="panel">
+ <h2 class="stencil">Военный склад <span id="money"></span></h2><div id="goods"></div>
+ <button class="btn main stencil" data-a="next">Следующая волна</button>
+</div></div>
+
+<div class="screen" id="end" hidden><div class="panel">
+ <h2 class="stencil" id="endt"></h2><table id="stats"></table>
+ <button class="btn stencil" data-a="endless" id="bend">Бесконечный режим</button>
+ <button class="btn main stencil" data-a="cont" id="bretry"></button>
+ <button class="btn stencil" data-a="again">Играть снова</button>
+ <button class="btn stencil" data-a="freecfg" id="bfree" hidden>Изменить правила</button>
+ <button class="btn stencil" data-a="menu">В меню</button>
+</div></div>
+
+<div id="rotate" class="stencil">Поверните телефон горизонтально ⟳</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+@@GAME@@</script>
+</body>
+</html>

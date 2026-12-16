@@ -1,0 +1,11 @@
+{
+  "tasks": [],
+  "errors": {},
+  "generated": [
+    "index.html"
+  ],
+  "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
+  "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
+  "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
+  "next": "Получить первую задачу пользователя."
+}
