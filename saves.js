@@ -9,7 +9,7 @@ function actor(art,h,w,r){
   const s=new THREE.Sprite(m); s.center.set(.5,.04); s.scale.set(w||h*.8,h,1); scene.add(s);
   return {s,sh:blob(r),art,bs:[s.scale.x,s.scale.y]};
 }
-function free(a){scene.remove(a.s);scene.remove(a.sh);a.s.material.dispose();if(a.gun){scene.remove(a.gun);a.gun.material.dispose();scene.remove(a.fl);a.fl.material.dispose();}}
+function free(a){if(a.line){scene.remove(a.line);a.line.geometry.dispose();a.line.material.dispose();a.line=null;}scene.remove(a.s);scene.remove(a.sh);a.s.material.dispose();if(a.gun){scene.remove(a.gun);a.gun.material.dispose();scene.remove(a.fl);a.fl.material.dispose();}}
 
 function clearWorld(){
   enemies.splice(0).forEach(free); folds.splice(0).forEach(free);

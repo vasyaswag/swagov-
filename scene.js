@@ -19,7 +19,10 @@ const lam=(o)=>new THREE.MeshLambertMaterial(typeof o==='number'?{color:o}:o);
 const cardT=paperTex('#c59b68',['#b88c58','#d3ad7c','#a87c4b'],900,1);
 const M={card:lam({map:cardT}),card2:lam({map:cardT,color:0xd8c0a0}),roof:lam(0xa8432f),roof2:lam(0x59633a),dark:lam(0x3a2c1e),
   crate:lam({map:cardT,color:0xc89060}),tape:lam(0xe6d49a),bag:lam(0xb9a675),trunk:lam(0x7a5433),leaf:lam(0x6d8a3a),barrel:lam(0xc23b2a),white:lam(0xf4ead2)};
-function box(w,h,d,m,x,y,z,parent){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(parent||scene).add(b);return b;}
+/* геометрии общие по размерам: удаление предметов и бочек не копит буферы в памяти видеокарты */
+const boxGeos=new Map();
+function boxGeo(w,h,d){const k=w+'x'+h+'x'+d;let g=boxGeos.get(k);if(!g){g=new THREE.BoxGeometry(w,h,d);boxGeos.set(k,g);}return g;}
+function box(w,h,d,m,x,y,z,parent){const b=new THREE.Mesh(boxGeo(w,h,d),m);b.position.set(x,y,z);(parent||scene).add(b);return b;}
 
 const table=new THREE.Mesh(new THREE.PlaneGeometry(160,130),lam({map:paperTex('#8a6a48',['#7b5c3d','#977655'],1500,8)}));
 table.rotation.x=-Math.PI/2; table.position.y=-.6; scene.add(table);

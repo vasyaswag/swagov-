@@ -4,6 +4,8 @@
       "id": "T1",
       "title": "Аудит и исправление плавности, управления и сохранений (ПК и телефоны)",
       "files": [
+        "scene.js",
+        "saves.js",
         "interface.js",
         "style.css",
         "controls.js",
@@ -13,9 +15,9 @@
         "enemies.js"
       ],
       "accept": "Найденные в коде дефекты исправлены вместе с аналогичными местами; стиль не изменён; сборка CI успешна",
-      "remaining": "Проверить эффекты/мир на утечки и лишние аллокации; проверка в браузере на ПК и телефоне",
-      "state": "doing",
-      "lastPatch": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (пересчёт макета); миникарта рисовалась каждый кадр; ползунки настроек писали localStorage на каждое движение; Esc не закрывал настройку свободного боя; звук не возобновлялся из состояния interrupted (iOS). В игре не проверено, только по коду."
+      "remaining": "Проверить updateBullets/updateFx на лишние загрузки инстансов и CI.",
+      "state": "review",
+      "lastPatch": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили память GPU) — теперь кэш по размерам; красная линия прицела врага оставалась на сцене после выхода в меню или перезапуска, так как free() её не удалял."
     }
   ],
   "errors": {},
@@ -25,21 +27,20 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "Проверить CI, затем world.js/effects.js/damage.js на аллокации и утечки Three.js.",
+  "next": "Проверить updateBullets/updateFx на лишние загрузки инстансов и CI.",
   "active": "T1",
   "receipts": [
+    "8202554405346-3f1488c7-9ed6-4f74-906a-3db98dbc6c15",
     "8202554458068-5a7f52e0-1d61-4d94-95f0-889ff7e9097a",
     "8202554541437-4b3904ff-ab4f-40c1-833c-1e0e83ee7c25"
   ],
   "decisions": [
     "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
   ],
-  "note": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (пересчёт макета); миникарта рисовалась каждый кадр; ползунки настроек писали localStorage на каждое движение; Esc не закрывал настройку свободного боя; звук не возобновлялся из состояния interrupted (iOS). В игре не проверено, только по коду.",
+  "note": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили память GPU) — теперь кэш по размерам; красная линия прицела врага оставалась на сцене после выхода в меню или перезапуска, так как free() её не удалял.",
   "changed": [
-    "interface.js",
-    "style.css",
-    "controls.js",
-    "audio.js"
+    "scene.js",
+    "saves.js"
   ],
   "index": {
     "controls.js": {
@@ -91,9 +92,43 @@
       "sha": "9573fa1b9c74125d37a82dfd6625f6441b7fb3e7",
       "summary": "---------- пули и клочки (инстансы) ---------- ",
       "symbols": "instanced:3 bullets:11 puff:13 shoot:22 i:23"
+    },
+    "scene.js": {
+      "sha": "57c5bf84c690fae82fb4af0758a875bf52262513",
+      "summary": "---------- сцена ---------- ",
+      "symbols": "resize:7 addEventListener:11 paperTex:13 lam:18 boxGeo:24 box:25 box:29 blobTex:35 ring:38 scorch:43 blob:47 addObs:51 house:52 box:54 box:55 addObs:56 house:58 crate:59 bags:61 addObs:65 bags:67 tree:68 box:69 addObs:71 spawnBarrels:76 box:81 addObs:82 gridDirty:84"
+    },
+    "saves.js": {
+      "sha": "5231527c6376aa109e660cb50cef79c45414116d",
+      "summary": "---------- состояние ---------- ",
+      "symbols": "actor:7 free:12 clearWorld:14 setEvent:24 readRun:31 writeRun:35 applyRun:41 newGame:50 clearWorld:51 addGun:55 spawnBarrels:59 addGun:61"
+    },
+    "menus.js": {
+      "sha": "684d857d2ca74faf2799b1da5a734556416123cd",
+      "summary": "---------- меню и настройка свободного режима ---------- ",
+      "symbols": "iconURL:3 bindSeg:4 buildFree:16 repaint:17 chips:18 chips:28 chips:29 chips:30 repaint:35 note:38 $:39 $:40 initMenuUI:43 $:44 $:47 $:49 buildFree:50"
+    },
+    "damage.js": {
+      "sha": "94e5aa025b18ac90d7f64df15534a421974659b6",
+      "summary": "---------- урон ---------- ",
+      "symbols": "num:3 hurtEnemy:8 kill:15 puff:26 hurtPlayer:33 puff:38 explode:42 snd:43 puff:44 barrels:49 zone:55 dropZone:62 drop:67 collect:75 snd:77 num:82"
+    },
+    "build.py": {
+      "sha": "d0954f9a244777b48ffb6f2939757cf523eda84f",
+      "summary": "build.py",
+      "symbols": ""
+    },
+    "core.js": {
+      "sha": "a91e9445614e2e13c5f4e0fa6f53c4dd87bf69fe",
+      "summary": "core.js",
+      "symbols": "$:3 rnd:4 store:14"
     }
   },
   "map": [
+    {
+      "files": "scene.js saves.js",
+      "purpose": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили "
+    },
     {
       "files": "interface.js style.css controls.js audio.js",
       "purpose": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (перес"
