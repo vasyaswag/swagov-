@@ -75,19 +75,30 @@ function hud(dt){
 }
 /* миникарте хватает 15 кадров в секунду */
 let mapT=0,mapG=null;
+/* формы значков миникарты: c круг — пехота, t треугольник — быстрые, d ромб — стрелки, q квадрат — броня/поддержка, s звезда — босс */
+const MK={runner:'t',ninja:'t',bomber:'t',sniper:'d',grenadier:'d',gunner:'d',shield:'q',splitter:'q',engineer:'q',turret:'q'};
+function mark(g,k,x,z,r,c){
+  g.fillStyle=c;g.beginPath();
+  if(k==='t'){g.moveTo(x,z-r*1.2);g.lineTo(x+r*1.1,z+r*.9);g.lineTo(x-r*1.1,z+r*.9);}
+  else if(k==='d'){g.moveTo(x,z-r*1.3);g.lineTo(x+r*1.1,z);g.lineTo(x,z+r*1.3);g.lineTo(x-r*1.1,z);}
+  else if(k==='q'){g.rect(x-r*.9,z-r*.9,r*1.8,r*1.8);}
+  else if(k==='s'){for(let i=0;i<10;i++){const q=-Math.PI/2+i*Math.PI/5,u=i%2?r*.5:r;if(i)g.lineTo(x+Math.cos(q)*u,z+Math.sin(q)*u);else g.moveTo(x+Math.cos(q)*u,z+Math.sin(q)*u);}}
+  else g.arc(x,z,r,0,7);
+  g.closePath();g.fill();g.strokeStyle='#2e2619';g.lineWidth=1;g.stroke();
+}
 function drawMap(){
   const g=mapG||(mapG=$('map').getContext('2d')),mx=x=>(x+HW)*4,mz=z=>(z+HD)*4;
   g.clearRect(0,0,176,128);
   drawWeather();
   const see=o=>!vis||Math.hypot(o.x-P.x,o.z-P.z)<vis;
   const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(mx(x),mz(z),r,0,7);g.fill();};
-  for(const o of obstacles){g.fillStyle=o.barrel?'#e07b1a':'#8a6a48';g.fillRect(mx(o.x-o.hw),mz(o.z-o.hd),o.hw*8,o.hd*8);}
+  for(const o of obstacles){if(o.barrel){mark(g,'c',mx(o.x),mz(o.z),3.6,'#e07b1a');continue;}g.fillStyle='#8a6a48';g.fillRect(mx(o.x-o.hw),mz(o.z-o.hd),o.hw*8,o.hd*8);}
   for(const d of drops){if(d.type==='coin'||!see(d))continue;const x=mx(d.x),z=mz(d.z);
     if(d.type==='med'){g.fillStyle='#fff';g.fillRect(x-5,z-5,10,10);g.fillStyle='#1f8a3b';g.fillRect(x-1.5,z-4,3,8);g.fillRect(x-4,z-1.5,8,3);}
     else{g.fillStyle='#ffc928';g.fillRect(x-3,z-3,6,6);}}
-  for(const e of enemies){if(!e.f.boss&&!see(e))continue;dot(e.x,e.z,e.f.boss?6:3,'#b01010');if(e.f.boss){g.strokeStyle='#ffc928';g.lineWidth=2;g.stroke();}}
+  for(const e of enemies){if(!e.f.boss&&!see(e))continue;mark(g,e.f.boss?'s':(MK[e.type]||'c'),mx(e.x),mz(e.z),e.f.boss?7:3.6,'#b01010');if(e.f.boss){g.strokeStyle='#ffc928';g.lineWidth=2;g.stroke();}}
   if(vis){g.fillStyle='rgba(215,208,192,.75)';g.beginPath();g.rect(0,0,176,128);g.arc(mx(P.x),mz(P.z),vis*4,0,7,true);g.fill();}
-  dot(P.x,P.z,5,'#1d5c4a');g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+  {const x=mx(P.x),z=mz(P.z),c=Math.cos(P.ang),s=Math.sin(P.ang);g.fillStyle='#1d5c4a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x+c*8,z+s*8);g.lineTo(x-c*5-s*5,z-s*5+c*5);g.lineTo(x-c*2,z-s*2);g.lineTo(x-c*5+s*5,z-s*5-c*5);g.closePath();g.stroke();g.fill();}
 }
 let lock=0;
 function showCards(){

@@ -155,3 +155,17 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 .mini-row .sm:hover{transform:rotate(0) translateY(-2px)}
 .seg{transform:rotate(-.5deg)}
 @media (prefers-reduced-motion:reduce){.modes .mode,.tape{animation:none}.mode,.btn,.sm{transition:none}}
+
+/* ---------- T4: легенда миникарты ---------- */
+#mlg{position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(8px + min(150px,22vw)*.728 + 6px);width:min(150px,22vw);display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;padding:4px 5px;background:rgba(244,234,210,.9);border:2px solid var(--ink);font-size:clamp(8px,1.6vw,10px);line-height:1.2;color:var(--ink);pointer-events:none}
+#mlg span{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+#mlg i{flex:none;width:9px;height:9px;display:block;background:#b01010}
+#mlg .s-c{border-radius:50%}
+#mlg .s-t{clip-path:polygon(50% 0,100% 100%,0 100%)}
+#mlg .s-d{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#mlg .s-b{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#mlg .s-p{background:#1d5c4a;clip-path:polygon(100% 50%,0 0,25% 50%,0 100%)}
+#mlg .s-m{border:1px solid #1f8a3b;background:linear-gradient(#1f8a3b,#1f8a3b) center/60% 2px no-repeat,linear-gradient(#1f8a3b,#1f8a3b) center/2px 60% no-repeat,#fff}
+#mlg .s-a{background:#ffc928;border:1px solid #2e2619}
+#mlg .s-x{background:#e07b1a;border:1px solid #2e2619;border-radius:50%}
+#mlg .s-w{background:#8a6a48}
