@@ -1426,24 +1426,29 @@ function update(dt){
   }
 }
 function updateFx(dt){
+  /* матрицы пересчитываются только для видимых и только что погасших инстансов */
+  let dirty=false;
   for(let i=0;i<NB;i++){
     const b=bullets[i];
+    if(!b.on&&!b.shown)continue;
     if(b.on){dummy.position.set(b.x,1,b.z);dummy.rotation.set(0,-Math.atan2(b.vz,b.vx),0);const s=b.size;dummy.scale.set(b.flame?s*1.4:s*3.2,s,s*(b.flame?1.4:1));}
     else dummy.scale.set(0,0,0);
-    dummy.updateMatrix();bMesh.setMatrixAt(i,dummy.matrix);
+    b.shown=b.on;dummy.updateMatrix();bMesh.setMatrixAt(i,dummy.matrix);dirty=true;
   }
-  bMesh.instanceMatrix.needsUpdate=true;
+  if(dirty)bMesh.instanceMatrix.needsUpdate=true;
+  dirty=false;
   for(let i=0;i<NP;i++){
     const p=parts[i];
+    if(!p.on&&!p.shown)continue;
     if(p.on){
       p.life-=dt;p.vy-=14*dt;p.x+=p.vx*dt;p.y=Math.max(.05,p.y+p.vy*dt);p.z+=p.vz*dt;p.vx*=1-2*dt;p.vz*=1-2*dt;p.r+=dt*8;
       if(p.life<=0)p.on=0;
     }
     if(p.on){dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(p.r,p.r*.7,0);dummy.scale.setScalar(p.s*Math.min(1,p.life/p.max*2));}
     else dummy.scale.set(0,0,0);
-    dummy.updateMatrix();pMesh.setMatrixAt(i,dummy.matrix);
+    p.shown=p.on;dummy.updateMatrix();pMesh.setMatrixAt(i,dummy.matrix);dirty=true;
   }
-  pMesh.instanceMatrix.needsUpdate=true;
+  if(dirty)pMesh.instanceMatrix.needsUpdate=true;
   for(let i=folds.length-1;i>=0;i--){
     const e=folds[i];e.t-=dt;
     if(e.f.fly){
