@@ -60,7 +60,9 @@ function nextWave(){
   banner(`Волна ${w}${w>LAST?' ∞':''}`+(w%5===0?' — БОСС':'')+(ev?'<br><small>'+names[ev]+'</small>':''));
   snd('wave'); setState('play'); writeRun();
 }
+let vis=0; /* радиус обзора в непогоду, 0 — ясно */
 function setEvent(ev){
+  vis=ev==='fog'?7:ev==='night'?10:0;
   tint=ev==='night'?0x8d9bc8:0xffffff;
   hemi.intensity=ev==='night'?.35:.66; sun.intensity=ev==='night'?.25:.45; hemi.color.set(ev==='night'?0x8899ff:0xfff6e0);
   const bg=ev==='night'?0x1c2136:ev==='fog'?0xcfc8b8:0x8a6a48;
