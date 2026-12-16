@@ -1,0 +1,53 @@
+name: Paper Front HTML
+on:
+  push:
+    branches: [claude-work]
+    paths:
+      - '*.js'
+      - '*.css'
+      - 'page.html'
+      - 'build.py'
+      - '.github/workflows/orbit-build.yml'
+permissions:
+  contents: write
+concurrency:
+  group: orbit-html-claude-work
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude-work
+          persist-credentials: false
+      - name: Assemble HTML
+        run: |
+          set -eu
+          node --version
+          python3 build.py
+          test -s index.html
+          test ! -L index.html
+      - name: Publish only index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html
+          if git diff --cached --quiet -- index.html; then exit 0; fi
+          git commit -m 'Orbit build: index.html' --only -- index.html
+          gh auth setup-git
+          for i in 1 2 3; do
+            if git push origin HEAD:refs/heads/claude-work; then exit 0; fi
+            git fetch origin refs/heads/claude-work
+            if ! git diff --quiet HEAD^ FETCH_HEAD -- '*.js' '*.css' page.html build.py .github/workflows/orbit-build.yml index.html; then
+              echo 'Build inputs changed. Check latest run.'
+              exit 1
+            fi
+            git rebase --onto FETCH_HEAD HEAD^
+          done
+          exit 1
+          
