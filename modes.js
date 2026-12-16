@@ -4,6 +4,10 @@ const REG=['inf','runner','shield','sniper','bomber','medic','grenadier','gunner
 const FREE_DEF={types:REG.slice(),bosses:BOSSES.slice(),bossRate:1,weapons:[0,1,2,3,4],wl:2,up:1,max:80,rate:2,inf:0,god:0,elite:1,cards:1};
 let FC=Object.assign({},FREE_DEF,save.free||{});
 function saveFree(){save.free=FC;store();}
+$('fwx').value=FC.wx||'rand';
+$('fwx').onchange=function(){FC.wx=this.value;saveFree();};
+let lastWx='clear',wxG=null,wxT=0;
+function nextWx(list){return lastWx=pick(list.filter(x=>x!==lastWx));}
 function freeType(){
   const t=G.free.types;let tot=0;
   const w=t.map(k=>{const c=FOES[k].cost,x=c<=1?3:c===2?2:c===3?1.2:.8;tot+=x;return x;});
@@ -26,6 +30,8 @@ function setupFree(){
 function freeStep(dt){
   const c=G.free;
   G.wave=Math.min(14,5+(G.time/90|0));
+  const wx=c.wx||'rand';
+  if(wxG!==G||(wx==='rand'&&(wxT-=dt)<=0)){wxG=G;wxT=60;setEvent(wx==='rand'?nextWx(['clear','fog','night']):wx);}
   if(c.types.length){
     const rate=[0,1.5,3,6,12][c.rate|0]||3;
     G.spawnAcc=Math.min(G.spawnAcc+dt*rate,8);
@@ -54,7 +60,7 @@ function nextWave(){
   if(w%5===0){q.length=Math.ceil(q.length*.45); q.splice(2,0,BOSSES[(w/5-1)%4]);}
   if(w===LAST)q.splice(6,0,'tank');
   G.queue=q; G.spawnT=1.5; G.clearT=0;
-  let ev=null; if(w>=3&&Math.random()<.55)ev=pick(['fog','night','supply']);
+  let ev=null; if(w>=2)ev=nextWx(['clear','fog','night','supply']);
   setEvent(ev);
   const names={fog:'Туман!',night:'Ночной бой!',supply:'Сброс припасов!'};
   banner(`Волна ${w}${w>LAST?' ∞':''}`+(w%5===0?' — БОСС':'')+(ev?'<br><small>'+names[ev]+'</small>':''));
