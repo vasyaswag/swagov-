@@ -49,8 +49,8 @@ select{font-size:16px;padding:4px;background:#fffaf0;border:2px solid var(--ink)
 #banner{position:absolute;top:32%;width:100%;text-align:center;font-size:clamp(26px,7vh,54px);color:var(--cream);text-shadow:3px 3px 0 var(--ink);padding:0 10px}
 #hint{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);max-width:90%;text-align:center}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 120px 40px rgba(200,20,10,.9);opacity:0}
-.num{position:absolute;font:bold 18px Impact,sans-serif;color:#fff;text-shadow:2px 2px 0 var(--ink);transform:translate(-50%,-50%)}
-.arr{position:absolute;width:0;height:0;border-left:18px solid var(--red);border-top:9px solid transparent;border-bottom:9px solid transparent;margin:-9px 0 0 -9px}
+.num{position:absolute;left:0;top:0;will-change:transform;font:bold 18px Impact,sans-serif;color:#fff;text-shadow:2px 2px 0 var(--ink);transform:translate(-50%,-50%)}
+.arr{position:absolute;left:0;top:0;will-change:transform;width:0;height:0;border-left:18px solid var(--red);border-top:9px solid transparent;border-bottom:9px solid transparent;margin:-9px 0 0 -9px}
 #touch{position:fixed;inset:0;z-index:6;touch-action:none}
 .stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid var(--cream);background:rgba(0,0,0,.18);pointer-events:none}
 .stick i{position:absolute;left:36px;top:36px;width:42px;height:42px;border-radius:50%;background:var(--cream)}

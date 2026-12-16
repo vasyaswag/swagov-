@@ -19,29 +19,33 @@ function drawSlots(){
   $('slots').innerHTML=WEAP.map((w,i)=>`<div class="slot${i===P.w?' on':''}${P.own[i]?'':' no'}">${i+1} ${w.ic}<br>${w.name}${P.lvl[i]?' +'+P.lvl[i]:''}</div>`).join('');
 }
 const arrows=[];
+/* HUD трогает DOM только когда значение изменилось */
+function hudText(id,v){const el=$(id);if(el._v!==v){el._v=v;el.textContent=v;}}
+function hudHtml(id,v){const el=$(id);if(el._v!==v){el._v=v;el.innerHTML=v;}}
+function hudStyle(el,k,v){const c=el._s||(el._s={});if(c[k]!==v){c[k]=v;el.style[k]=v;}}
 const v3=new THREE.Vector3();
 function project(x,y,z){v3.set(x,y,z).project(camera);return [(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight,v3.z];}
 function hud(dt){
-  $('hpt').textContent=`❤ ${Math.ceil(P.hp)} / ${S.maxhp}   💣 ${P.nades}   💨 ${P.dash>0?P.dash.toFixed(1):'готов'}`;
-  $('hpb').style.width=P.hp/S.maxhp*100+'%';
-  $('cash').textContent=G.free?`☠ ${G.kills}   Очки: ${G.score}`:`💰 ${G.coins}   Очки: ${G.score}`;
-  $('streak').textContent=G.streak>1?`Серия ${G.streak} · ×${Math.min(4,1+Math.floor(G.streak/5)*.5)}`:'';
-  $('tc').textContent=G.free?`Свободный бой · ${mmss(G.time)} · врагов ${enemies.length}`:`Волна ${G.wave}${G.wave>LAST?' ∞':'/'+LAST} · врагов ${enemies.length+G.queue.length}`;
+  hudText('hpt',`❤ ${Math.ceil(P.hp)} / ${S.maxhp}   💣 ${P.nades}   💨 ${P.dash>0?P.dash.toFixed(1):'готов'}`);
+  hudStyle($('hpb'),'width',(P.hp/S.maxhp*100).toFixed(1)+'%');
+  hudText('cash',G.free?`☠ ${G.kills}   Очки: ${G.score}`:`💰 ${G.coins}   Очки: ${G.score}`);
+  hudText('streak',G.streak>1?`Серия ${G.streak} · ×${Math.min(4,1+Math.floor(G.streak/5)*.5)}`:'');
+  hudText('tc',G.free?`Свободный бой · ${mmss(G.time)} · врагов ${enemies.length}`:`Волна ${G.wave}${G.wave>LAST?' ∞':'/'+LAST} · врагов ${enemies.length+G.queue.length}`);
   const i=P.w;
-  $('ammo').innerHTML=`${WEAP[i].name}<br><b>${P.rel>0?'…':P.ammo[i]}</b> / ${i?P.res[i]:'∞'}${P.rel>0?'<br>перезарядка':''}`;
+  hudHtml('ammo',`${WEAP[i].name}<br><b>${P.rel>0?'…':P.ammo[i]}</b> / ${i?P.res[i]:'∞'}${P.rel>0?'<br>перезарядка':''}`);
   const boss=enemies.find(e=>e.f.boss);
   $('boss').hidden=!boss;
-  if(boss){$('bossname').textContent=boss.f.boss;$('bossb').style.width=Math.max(0,boss.hp/boss.max*100)+'%';}
+  if(boss){hudText('bossname',boss.f.boss);hudStyle($('bossb'),'width',Math.max(0,boss.hp/boss.max*100).toFixed(1)+'%');}
   G.hurt=Math.max(0,G.hurt-dt*2.5);
-  $('vig').style.opacity=Math.max(G.hurt,P.hp<S.maxhp*.25?.45:0);
-  bannerT-=dt;$('banner').style.opacity=clamp(bannerT*2,0,1);
+  hudStyle($('vig'),'opacity',Math.max(G.hurt,P.hp<S.maxhp*.25?.45:0).toFixed(2));
+  bannerT-=dt;hudStyle($('banner'),'opacity',clamp(bannerT*2,0,1).toFixed(2));
   let hint='';
   if(G.wave===1&&G.time<18)hint=G.time<6?(isTouch?'Левый палец — ходить':'WASD — ходить'):G.time<12?(isTouch?'Правый палец — целиться и стрелять':'Мышь — целиться, ЛКМ — стрелять, R — перезарядка'):(isTouch?'💨 — рывок, 💣 — граната':'Пробел — рывок, G — граната');
-  $('hint').hidden=!hint;$('hint').textContent=hint;
+  $('hint').hidden=!hint;hudText('hint',hint);
   for(let k=numList.length-1;k>=0;k--){
     const n=numList[k];n.t-=dt;n.y+=dt*1.5;
     if(n.t<=0){n.el.remove();numList.splice(k,1);continue;}
-    const p=project(n.x,n.y,n.z);n.el.style.left=p[0]+'px';n.el.style.top=p[1]+'px';n.el.style.opacity=Math.min(1,n.t*3);
+    const p=project(n.x,n.y,n.z);n.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`;n.el.style.opacity=Math.min(1,n.t*3);
   }
   let a=0;
   for(const e of enemies){
@@ -51,10 +55,15 @@ function hud(dt){
     if(!arrows[a]){const el=document.createElement('div');el.className='arr';$('arrows').appendChild(el);arrows.push(el);}
     const ang=Math.atan2(e.z-P.z,e.x-P.x),cx=innerWidth/2,cy=innerHeight/2,c=Math.cos(ang),s=Math.sin(ang);
     const t=Math.min((cx-22)/Math.abs(c||1e-6),(cy-22)/Math.abs(s||1e-6));
-    arrows[a].hidden=false;arrows[a].style.left=cx+c*t+'px';arrows[a].style.top=cy+s*t+'px';arrows[a].style.transform=`rotate(${ang}rad)`;a++;
+    arrows[a].hidden=false;arrows[a].style.transform=`translate(${cx+c*t}px,${cy+s*t}px) rotate(${ang}rad)`;a++;
   }
   for(;a<arrows.length;a++)arrows[a].hidden=true;
-  const g=$('map').getContext('2d'),mx=x=>(x+HW)*4,mz=z=>(z+HD)*4;
+  mapT-=dt;if(mapT<=0){mapT=1/15;drawMap();}
+}
+/* миникарте хватает 15 кадров в секунду */
+let mapT=0,mapG=null;
+function drawMap(){
+  const g=mapG||(mapG=$('map').getContext('2d')),mx=x=>(x+HW)*4,mz=z=>(z+HD)*4;
   g.clearRect(0,0,176,128);
   for(const o of obstacles){g.fillStyle=o.barrel?'#c23b2a':'#8a6a48';g.fillRect(mx(o.x-o.hw),mz(o.z-o.hd),o.hw*8,o.hd*8);}
   g.fillStyle='#ffc928';for(const d of drops)if(d.type!=='coin')g.fillRect(mx(d.x)-2,mz(d.z)-2,4,4);
@@ -138,6 +147,7 @@ const ACT={
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{audioInit();ACT[b.dataset.a]();}));
 for(const [id,k] of [['osfx','sfx'],['omus','mus'],['oshake','shake'],['oq','q']]){
   $(id).value=save[k];
-  $(id).addEventListener('input',e=>{save[k]=+e.target.value;store();audioInit();volumes();if(k==='q')resize();});
+  $(id).addEventListener('input',e=>{save[k]=+e.target.value;audioInit();volumes();if(k==='q')resize();});
+  $(id).addEventListener('change',store); // запись в хранилище только по окончании движения ползунка
 }
 

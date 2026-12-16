@@ -1,7 +1,7 @@
 /* ---------- звук ---------- */
 let AC=null,noise=null,sfxG,musG,musT=0,musI=0;
 function audioInit(){
-  if(AC){if(AC.state==='suspended')AC.resume();return;}
+  if(AC){if(AC.state!=='running')AC.resume();return;} // iOS после звонка даёт состояние interrupted
   const C=window.AudioContext||window.webkitAudioContext; if(!C)return;
   AC=new C(); sfxG=AC.createGain(); musG=AC.createGain(); sfxG.connect(AC.destination); musG.connect(AC.destination);
   noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);

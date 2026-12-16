@@ -1,7 +1,7 @@
 /* ---------- управление ---------- */
 addEventListener('keydown',e=>{
   if(e.code==='Escape'){
-    if(state==='play')pause();else if(state==='pause')setState('play');else if(state==='how'||state==='settings')setState(prev);
+    if(state==='play')pause();else if(state==='pause')setState('play');else if(state==='how'||state==='settings')setState(prev);else if(state==='fsetup')setState('menu');
     return;
   }
   if(state!=='play')return;

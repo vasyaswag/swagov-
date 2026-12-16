@@ -4,16 +4,18 @@
       "id": "T1",
       "title": "Аудит и исправление плавности, управления и сохранений (ПК и телефоны)",
       "files": [
-        "controls.js",
-        "loop.js",
-        "world.js",
         "interface.js",
-        "menus.js",
-        "saves.js"
+        "style.css",
+        "controls.js",
+        "audio.js",
+        "effects.js",
+        "world.js",
+        "enemies.js"
       ],
       "accept": "Найденные в коде дефекты исправлены вместе с аналогичными местами; стиль не изменён; сборка CI успешна",
-      "remaining": "Проверить ввод, игровой цикл, HUD, сохранения",
-      "state": "doing"
+      "remaining": "Проверить эффекты/мир на утечки и лишние аллокации; проверка в браузере на ПК и телефоне",
+      "state": "doing",
+      "lastPatch": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (пересчёт макета); миникарта рисовалась каждый кадр; ползунки настроек писали localStorage на каждое движение; Esc не закрывал настройку свободного боя; звук не возобновлялся из состояния interrupted (iOS). В игре не проверено, только по коду."
     }
   ],
   "errors": {},
@@ -23,26 +25,32 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "Проверить controls.js и loop.js.",
+  "next": "Проверить CI, затем world.js/effects.js/damage.js на аллокации и утечки Three.js.",
   "active": "T1",
   "receipts": [
+    "8202554458068-5a7f52e0-1d61-4d94-95f0-889ff7e9097a",
     "8202554541437-4b3904ff-ab4f-40c1-833c-1e0e83ee7c25"
   ],
   "decisions": [
     "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
   ],
-  "note": "Открытых задач в памяти не было. Начат самостоятельный аудит по требованиям пользователя.",
-  "changed": [],
+  "note": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (пересчёт макета); миникарта рисовалась каждый кадр; ползунки настроек писали localStorage на каждое движение; Esc не закрывал настройку свободного боя; звук не возобновлялся из состояния interrupted (iOS). В игре не проверено, только по коду.",
+  "changed": [
+    "interface.js",
+    "style.css",
+    "controls.js",
+    "audio.js"
+  ],
   "index": {
     "controls.js": {
-      "sha": "514dc266c42ce0046b2957f5a13c88366c65aa43",
+      "sha": "92e6fd35fe5b129a2b873f19048f95a7f92006da",
       "summary": "---------- управление ---------- ",
       "symbols": "addEventListener:2 addEventListener:14 addEventListener:15 addEventListener:16 addEventListener:17 addEventListener:18 addEventListener:19 addEventListener:20 addEventListener:33 $:38 lift:40 addEventListener:45 $:47"
     },
     "interface.js": {
-      "sha": "d9609ca5fde0c15cfcabe275e58fe3456a151d6e",
+      "sha": "630c9d3ade687530c188a568f5e6354dfd9eb4ff",
       "summary": "---------- интерфейс ---------- ",
-      "symbols": "mmss:3 setState:4 $:7 $:8 releaseInput:9 releaseInput:13 drawSlots:18 $:19 project:23 hud:24 $:25 $:26 $:27 $:28 $:29 $:31 boss:32 $:33 $:36 $:40 g:57 showCards:65 pool:66 $:69 $:74 takeCard:78 goods:79 need:86 showShop:92 $:93 goods:94 $:101 finish:104 $:108 $:111 $:112 snd:114 pause:116 saveFree:126 $:140 $:141"
+      "symbols": "mmss:3 setState:4 $:7 $:8 releaseInput:9 releaseInput:13 drawSlots:18 $:19 hudText:23 hudHtml:24 hudStyle:25 project:27 hud:28 hudText:29 hudStyle:30 hudText:31 hudText:32 hudText:33 hudHtml:35 boss:36 $:37 hudStyle:40 $:44 drawMap:65 g:66 showCards:74 pool:75 $:78 $:83 takeCard:87 goods:88 need:95 showShop:101 $:102 goods:103 $:110 finish:113 $:117 $:120 $:121 snd:123 pause:125 saveFree:135 $:149 $:150 $:151"
     },
     "world.js": {
       "sha": "8de72c90723f3dbcf3840ed9cc4306a073c855ec",
@@ -53,6 +61,42 @@
       "sha": "dcf7b8dc89e0295672dca5f969646683d5e036f1",
       "summary": "---------- живая диорама в меню ---------- ",
       "symbols": "demo:2 spawnBarrels:3 updateDemo:10 frame:19 requestAnimationFrame:20 gridDirty:42"
+    },
+    "style.css": {
+      "sha": "09e355df7a593153edf8b023fe73e9aea1764f04",
+      "summary": "style.css",
+      "symbols": "#gl:4 .screen:7 #menu:8 .panel:9 .panel:10 .btn:13 .btn:14 .btn:14 .btn:15 .btn:16 .main:16 .btn:17 .row:18 .row:19 .btn:19 #cards:20 .card:21 .card:22 .card:23 .card:24 .card:25 #goods:26 .good:27 .good:28 .good:29 .btn:29 .set:33 #hud:35 .tag:36 #tl:37 .bar:38 .bar:39 #tc:40 #map:41 #slots:42 .slot:43 .slot:44 .on:44 .slot:45 .no:45 #ammo:46 #ammo:47 #boss:48 #banner:49 #hint:50 #vig:51 .num:52 .arr:53 #touch:54 .stick:55 .stick:56 .tb:57 #bdash:58 #bnade:58 #bswap:58 #brel:58 #bpause:59 .touch:60 #slots:60 .touch:60 #ammo:60 .touch:60 #ammo:60 .touch:60 #hint:60 #rotate:61 .touch:62 #rotate:62 #menu:63 #menu:63 #menu:63 .btn:63 #menu:63 .set:63 #menu:63 .panel:63 .btn:63 .card:63 .card:63 .slot:63 #boss:63 .stencil:66 .panel:67 .panel:68 #menu:69 .mwrap:70 .logo:71 .tape:72 .logo:73 .logo:74 .modes:75 .mode:76 .mode:77 .mode:78 .mode:79 .mode:80 .mode:80 .mode:81 .mode:82 .cont:82 .mode:83 .dark:83 .row2:84 .lbl:85 .seg:86 .seg:87 .seg:88 .seg:89 .on:89 .mini-row:90 .sm:91 .sm:92 #best:93 .roster:94 .pol:95 .pol:96 .panel:97 .wide:97 .panel:98 .wide:98 .pbody:99 .box:100 .box:101 .mb:102 .chips:103 .chip:104 .chip:105 .on:105 .chip:106 .on:106 .chip:107 .chip:108 .chip:109 .ci:109 .box:110 .set:110 .box:111 .box:112 .val:112 .box:113 .seg:113 .box:114 #fnote:116 .foot:117 .foot:118 .btn:118 .roster:119 .mwrap:121 .logo:122 .tape:123 .modes:124 .mode:125 .mode:126 .cont:126 .mode:127 .mode:128 .mode:129 .sm:130 .panel:131 .wide:131 .box:132"
+    },
+    "audio.js": {
+      "sha": "7fa438c25f832587f3cf8d133fff035e9c50701e",
+      "summary": "---------- звук ---------- ",
+      "symbols": "audioInit:3 volumes:9 volumes:11 tone:12 hiss:18 snd:24 music:42"
+    },
+    "README.md": {
+      "sha": "8a3bbbb56e53b3851a8629521cef48690ff11a2b",
+      "summary": "swagov-",
+      "symbols": ""
+    },
+    "enemies.js": {
+      "sha": "24ce25444ffa061762558f2886ee988a3ad41a63",
+      "summary": "---------- враги ---------- ",
+      "symbols": "move:2 foeShot:3 aimLine:4 coverPoint:8 updateEnemy:18 chase:26 keep:27 keep:40 aimLine:61 keep:79 zone:200 puff:220 drawActor:224"
+    },
+    "balance.js": {
+      "sha": "f02306206fd2ed5812bd98c46fa8648f877adc4f",
+      "summary": "---------- данные ---------- ",
+      "symbols": ""
+    },
+    "effects.js": {
+      "sha": "9573fa1b9c74125d37a82dfd6625f6441b7fb3e7",
+      "summary": "---------- пули и клочки (инстансы) ---------- ",
+      "symbols": "instanced:3 bullets:11 puff:13 shoot:22 i:23"
     }
-  }
+  },
+  "map": [
+    {
+      "files": "interface.js style.css controls.js audio.js",
+      "purpose": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (перес"
+    }
+  ]
 }
