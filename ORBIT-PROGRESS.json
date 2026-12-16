@@ -1,5 +1,21 @@
 {
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Аудит и исправление плавности, управления и сохранений (ПК и телефоны)",
+      "files": [
+        "controls.js",
+        "loop.js",
+        "world.js",
+        "interface.js",
+        "menus.js",
+        "saves.js"
+      ],
+      "accept": "Найденные в коде дефекты исправлены вместе с аналогичными местами; стиль не изменён; сборка CI успешна",
+      "remaining": "Проверить ввод, игровой цикл, HUD, сохранения",
+      "state": "doing"
+    }
+  ],
   "errors": {},
   "generated": [
     "index.html"
@@ -7,5 +23,36 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "Получить первую задачу пользователя."
+  "next": "Проверить controls.js и loop.js.",
+  "active": "T1",
+  "receipts": [
+    "8202554541437-4b3904ff-ab4f-40c1-833c-1e0e83ee7c25"
+  ],
+  "decisions": [
+    "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
+  ],
+  "note": "Открытых задач в памяти не было. Начат самостоятельный аудит по требованиям пользователя.",
+  "changed": [],
+  "index": {
+    "controls.js": {
+      "sha": "514dc266c42ce0046b2957f5a13c88366c65aa43",
+      "summary": "---------- управление ---------- ",
+      "symbols": "addEventListener:2 addEventListener:14 addEventListener:15 addEventListener:16 addEventListener:17 addEventListener:18 addEventListener:19 addEventListener:20 addEventListener:33 $:38 lift:40 addEventListener:45 $:47"
+    },
+    "interface.js": {
+      "sha": "d9609ca5fde0c15cfcabe275e58fe3456a151d6e",
+      "summary": "---------- интерфейс ---------- ",
+      "symbols": "mmss:3 setState:4 $:7 $:8 releaseInput:9 releaseInput:13 drawSlots:18 $:19 project:23 hud:24 $:25 $:26 $:27 $:28 $:29 $:31 boss:32 $:33 $:36 $:40 g:57 showCards:65 pool:66 $:69 $:74 takeCard:78 goods:79 need:86 showShop:92 $:93 goods:94 $:101 finish:104 $:108 $:111 $:112 snd:114 pause:116 saveFree:126 $:140 $:141"
+    },
+    "world.js": {
+      "sha": "8de72c90723f3dbcf3840ed9cc4306a073c855ec",
+      "summary": "---------- обновление мира ---------- ",
+      "symbols": "updateBullets:2 hurtEnemy:30 updateNades:38 updateDrops:45 updateDrones:57 update:70 updatePlayer:72 updateEnemy:79 updateBullets:87 updateFx:107"
+    },
+    "loop.js": {
+      "sha": "dcf7b8dc89e0295672dca5f969646683d5e036f1",
+      "summary": "---------- живая диорама в меню ---------- ",
+      "symbols": "demo:2 spawnBarrels:3 updateDemo:10 frame:19 requestAnimationFrame:20 gridDirty:42"
+    }
+  }
 }
