@@ -846,7 +846,9 @@ function nextWave(){
   banner(`Волна ${w}${w>LAST?' ∞':''}`+(w%5===0?' — БОСС':'')+(ev?'<br><small>'+names[ev]+'</small>':''));
   snd('wave'); setState('play'); writeRun();
 }
+let vis=0; /* радиус обзора в непогоду, 0 — ясно */
 function setEvent(ev){
+  vis=ev==='fog'?7:ev==='night'?10:0;
   tint=ev==='night'?0x8d9bc8:0xffffff;
   hemi.intensity=ev==='night'?.35:.66; sun.intensity=ev==='night'?.25:.45; hemi.color.set(ev==='night'?0x8899ff:0xfff6e0);
   const bg=ev==='night'?0x1c2136:ev==='fog'?0xcfc8b8:0x8a6a48;
@@ -1477,8 +1479,21 @@ function updateFx(dt){
 /* ---------- интерфейс ---------- */
 const SCREENS=['menu','how','settings','fsetup','pause','pick','shop','end'];
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+/* пелена погоды: круг обзора вокруг героя, двигается только transform */
+const haze=document.createElement('div'),hazeV=new THREE.Vector3();
+haze.style.cssText='position:fixed;left:0;top:0;width:300vmax;height:300vmax;pointer-events:none;will-change:transform;transition:transform .08s linear';
+haze.hidden=true;$('gl').after(haze);
+let hazeKey='';
+function drawWeather(){
+  haze.hidden=!vis;if(!vis)return;
+  const w=innerWidth,h=innerHeight,px=x=>{hazeV.set(x,1,P.z).project(camera);return [(hazeV.x+1)*w/2,(1-hazeV.y)*h/2];};
+  const a=px(P.x),r=Math.round(Math.abs(px(P.x+vis)[0]-a[0])/10)*10,c=vis<9?'215,208,192':'10,14,34',key=r+c;
+  if(key!==hazeKey){hazeKey=key;haze.style.background=`radial-gradient(circle,rgba(${c},0) ${r*.6}px,rgba(${c},.55) ${r}px,rgba(${c},.94) ${r*1.7}px)`;}
+  const half=Math.max(w,h)*1.5;haze.style.transform=`translate3d(${a[0]-half}px,${a[1]-half}px,0)`;
+}
 function setState(s){
   state=s;
+  if(s==='menu'||s==='end')haze.hidden=true;
   SCREENS.forEach(id=>$(id).hidden=id!==s);
   $('hud').hidden=!(s==='play'||s==='pause');
   $('touch').hidden=!(isTouch&&s==='play');
@@ -1541,10 +1556,16 @@ let mapT=0,mapG=null;
 function drawMap(){
   const g=mapG||(mapG=$('map').getContext('2d')),mx=x=>(x+HW)*4,mz=z=>(z+HD)*4;
   g.clearRect(0,0,176,128);
-  for(const o of obstacles){g.fillStyle=o.barrel?'#c23b2a':'#8a6a48';g.fillRect(mx(o.x-o.hw),mz(o.z-o.hd),o.hw*8,o.hd*8);}
-  g.fillStyle='#ffc928';for(const d of drops)if(d.type!=='coin')g.fillRect(mx(d.x)-2,mz(d.z)-2,4,4);
-  g.fillStyle='#a11';for(const e of enemies){const s=e.f.boss?10:5;g.fillRect(mx(e.x)-s/2,mz(e.z)-s/2,s,s);}
-  g.fillStyle='#1d5c4a';g.beginPath();g.arc(mx(P.x),mz(P.z),5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+  drawWeather();
+  const see=o=>!vis||Math.hypot(o.x-P.x,o.z-P.z)<vis;
+  const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(mx(x),mz(z),r,0,7);g.fill();};
+  for(const o of obstacles){g.fillStyle=o.barrel?'#e07b1a':'#8a6a48';g.fillRect(mx(o.x-o.hw),mz(o.z-o.hd),o.hw*8,o.hd*8);}
+  for(const d of drops){if(d.type==='coin'||!see(d))continue;const x=mx(d.x),z=mz(d.z);
+    if(d.type==='med'){g.fillStyle='#fff';g.fillRect(x-5,z-5,10,10);g.fillStyle='#1f8a3b';g.fillRect(x-1.5,z-4,3,8);g.fillRect(x-4,z-1.5,8,3);}
+    else{g.fillStyle='#ffc928';g.fillRect(x-3,z-3,6,6);}}
+  for(const e of enemies){if(!e.f.boss&&!see(e))continue;dot(e.x,e.z,e.f.boss?6:3,'#b01010');if(e.f.boss){g.strokeStyle='#ffc928';g.lineWidth=2;g.stroke();}}
+  if(vis){g.fillStyle='rgba(215,208,192,.75)';g.beginPath();g.rect(0,0,176,128);g.arc(mx(P.x),mz(P.z),vis*4,0,7,true);g.fill();}
+  dot(P.x,P.z,5,'#1d5c4a');g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
 }
 let lock=0;
 function showCards(){
