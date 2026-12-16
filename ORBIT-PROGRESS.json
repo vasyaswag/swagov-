@@ -4,20 +4,18 @@
       "id": "T1",
       "title": "Аудит и исправление плавности, управления и сохранений (ПК и телефоны)",
       "files": [
-        "scene.js",
-        "saves.js",
+        "world.js",
         "interface.js",
         "style.css",
         "controls.js",
         "audio.js",
-        "effects.js",
-        "world.js",
-        "enemies.js"
+        "scene.js",
+        "saves.js"
       ],
       "accept": "Найденные в коде дефекты исправлены вместе с аналогичными местами; стиль не изменён; сборка CI успешна",
-      "remaining": "Проверить updateBullets/updateFx на лишние загрузки инстансов и CI.",
+      "remaining": "Проверить CI; проверить в игре на ПК и телефоне: HUD, цифры урона, стрелки, миникарта, аптечки, линия прицела после перезапуска, пули и клочки, ползунки настроек",
       "state": "review",
-      "lastPatch": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили память GPU) — теперь кэш по размерам; красная линия прицела врага оставалась на сцене после выхода в меню или перезапуска, так как free() её не удалял."
+      "lastPatch": "T1, блок 3. updateFx каждый кадр пересчитывал и загружал в GPU 1400 матриц пуль и клочков, даже когда все неактивны; теперь обрабатываются только видимые и только что погасшие."
     }
   ],
   "errors": {},
@@ -27,9 +25,10 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "Проверить updateBullets/updateFx на лишние загрузки инстансов и CI.",
+  "next": "Проверить результат сборки GitHub Actions.",
   "active": "T1",
   "receipts": [
+    "8202554389920-320590ca-9811-4e82-96c9-23f53507c6ce",
     "8202554405346-3f1488c7-9ed6-4f74-906a-3db98dbc6c15",
     "8202554458068-5a7f52e0-1d61-4d94-95f0-889ff7e9097a",
     "8202554541437-4b3904ff-ab4f-40c1-833c-1e0e83ee7c25"
@@ -37,10 +36,9 @@
   "decisions": [
     "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
   ],
-  "note": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили память GPU) — теперь кэш по размерам; красная линия прицела врага оставалась на сцене после выхода в меню или перезапуска, так как free() её не удалял.",
+  "note": "T1, блок 3. updateFx каждый кадр пересчитывал и загружал в GPU 1400 матриц пуль и клочков, даже когда все неактивны; теперь обрабатываются только видимые и только что погасшие.",
   "changed": [
-    "scene.js",
-    "saves.js"
+    "world.js"
   ],
   "index": {
     "controls.js": {
@@ -54,7 +52,7 @@
       "symbols": "mmss:3 setState:4 $:7 $:8 releaseInput:9 releaseInput:13 drawSlots:18 $:19 hudText:23 hudHtml:24 hudStyle:25 project:27 hud:28 hudText:29 hudStyle:30 hudText:31 hudText:32 hudText:33 hudHtml:35 boss:36 $:37 hudStyle:40 $:44 drawMap:65 g:66 showCards:74 pool:75 $:78 $:83 takeCard:87 goods:88 need:95 showShop:101 $:102 goods:103 $:110 finish:113 $:117 $:120 $:121 snd:123 pause:125 saveFree:135 $:149 $:150 $:151"
     },
     "world.js": {
-      "sha": "8de72c90723f3dbcf3840ed9cc4306a073c855ec",
+      "sha": "a218adbbe401c4ac7b49e858821cca91572452be",
       "summary": "---------- обновление мира ---------- ",
       "symbols": "updateBullets:2 hurtEnemy:30 updateNades:38 updateDrops:45 updateDrones:57 update:70 updatePlayer:72 updateEnemy:79 updateBullets:87 updateFx:107"
     },
@@ -122,9 +120,33 @@
       "sha": "a91e9445614e2e13c5f4e0fa6f53c4dd87bf69fe",
       "summary": "core.js",
       "symbols": "$:3 rnd:4 store:14"
+    },
+    "player.js": {
+      "sha": "7be55116eb95946cca0da9f5a93f657b5a2ac3a9",
+      "summary": "---------- действия игрока ---------- ",
+      "symbols": "setWeapon:2 cycle:7 reload:8 fire:12 shoot:21 snd:27 throwNade:30 snd:39 dash:41 aimPoint:46 nearest:50 updatePlayer:56 angDiff:105"
+    },
+    "modes.js": {
+      "sha": "0795c817b44d9858fbd98b8d2e067b396e802ac1",
+      "summary": "---------- свободный режим ---------- ",
+      "symbols": "saveFree:6 freeType:7 w:9 setupFree:13 spawnBarrels:23 banner:24 freeStep:26 magSize:41 nextWave:43 spawnBarrels:45 setEvent:58 banner:60 snd:61 setEvent:63 drop:71 banner:75 spawn:77 far:83 puff:92"
+    },
+    "page.html": {
+      "sha": "0b7ef9f8a02ab8d1c90f8484e3682710b9c0c6a1",
+      "summary": "fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+      "symbols": ""
+    },
+    "navigation.js": {
+      "sha": "de595fb817e55880aac5c20fa2cce6e896a93a33",
+      "summary": "---------- сетка и поиск пути ---------- ",
+      "symbols": "gridDirty:4 cell:11 flow:13 flowDir:23 solidAt:33 sees:34 collide:39"
     }
   },
   "map": [
+    {
+      "files": "world.js",
+      "purpose": "T1, блок 3. updateFx каждый кадр пересчитывал и загружал в GPU 1400 матриц пуль и клочков, даже когда все неактивны; теп"
+    },
     {
       "files": "scene.js saves.js",
       "purpose": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили "
