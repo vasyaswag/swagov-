@@ -63,8 +63,10 @@ select{font-size:16px;padding:4px;background:#fffaf0;border:2px solid var(--ink)
 #touch{position:fixed;inset:0;z-index:6;touch-action:none}
 .stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid var(--cream);background:rgba(0,0,0,.18);pointer-events:none}
 .stick i{position:absolute;left:36px;top:36px;width:42px;height:42px;border-radius:50%;background:var(--cream)}
-.tb{position:absolute;width:56px;height:56px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);font-size:24px;z-index:7;touch-action:none}
-#bdash{right:14px;bottom:80px}#bnade{right:80px;bottom:80px}#bswap{right:146px;bottom:80px}#brel{right:14px;bottom:146px}
+.tb{position:absolute;width:58px;height:58px;border-radius:18px;background:linear-gradient(#fff6e0,#e6d2a8);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink),0 8px 14px rgba(0,0,0,.35);font-size:24px;z-index:7;touch-action:none;transition:transform .06s}
+.tb:active{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 var(--ink)}
+#bdash{right:14px;bottom:80px}#bnade{right:88px;bottom:80px;background:linear-gradient(#e8604c,#b8321f)}
+#bswap{right:14px;top:38%}#brel{right:88px;top:38%}
 #bpause{left:50%;margin-left:100px;top:6px;width:44px;height:44px;font-size:18px}
 .touch #slots{bottom:4px}.touch #ammo{bottom:auto;right:auto;left:max(8px,env(safe-area-inset-left));top:88px}.touch #ammo b{font-size:22px}.touch #hint{bottom:150px}
 #rotate{position:fixed;inset:0;z-index:40;background:var(--olive);color:var(--cream);display:none;align-items:center;justify-content:center;font-size:28px;text-align:center;padding:20px}
