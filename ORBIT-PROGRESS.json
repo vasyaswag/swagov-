@@ -58,7 +58,13 @@
     {
       "id": "T8",
       "title": "Больше врагов, особенно на высокой сложности",
-      "state": "todo"
+      "state": "review",
+      "remaining": "T3: кнопки управления.",
+      "lastPatch": "T8: бюджет волны и лимит врагов на поле увеличены примерно в 1.5 раза, спавн быстрее; лимит 60 ради производительности.",
+      "files": [
+        "modes.js",
+        "world.js"
+      ]
     },
     {
       "id": "T9",
@@ -78,9 +84,10 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "T8: больше врагов; затем T3 кнопки.",
+  "next": "T3: кнопки управления.",
   "active": "T3",
   "receipts": [
+    "8202553435689-fa7f7dbe-35c7-4acc-a9cf-42994f9273b1",
     "8202553442605-12cf615f-98be-478d-abf4-468543366fbd",
     "8202553544047-d0fb8c7a-34c6-435f-b9a1-0ffe720a1a09",
     "8202553595516-3d167551-7638-484f-a28a-b14f1dc6bf9f",
@@ -93,10 +100,10 @@
     "2026-12-16: погода выбирается в свободной игре; случайная не повторяется подряд. Этапы делать подряд, сохраняя каждый, не ожидая команды.",
     "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
   ],
-  "note": "Выбор погоды в свободной игре; случайная погода не повторяется подряд (волны и свободный режим).",
+  "note": "T8: бюджет волны и лимит врагов на поле увеличены примерно в 1.5 раза, спавн быстрее; лимит 60 ради производительности.",
   "changed": [
-    "page.html",
-    "modes.js"
+    "modes.js",
+    "world.js"
   ],
   "index": {
     "controls.js": {
@@ -110,7 +117,7 @@
       "symbols": "mmss:3 drawWeather:9 w:11 setState:16 $:20 $:21 releaseInput:22 releaseInput:26 drawSlots:31 $:32 hudText:36 hudHtml:37 hudStyle:38 project:40 hud:41 hudText:42 hudStyle:43 hudText:44 hudText:45 hudText:46 hudHtml:48 boss:49 $:50 hudStyle:53 $:57 drawMap:78 g:79 drawWeather:81 see:82 dot:83 dot:90 showCards:93 pool:94 $:97 $:102 takeCard:106 goods:107 need:114 showShop:120 $:121 goods:122 $:129 finish:132 $:136 $:139 $:140 snd:142 pause:144 saveFree:154 $:168 $:169 $:170"
     },
     "world.js": {
-      "sha": "a218adbbe401c4ac7b49e858821cca91572452be",
+      "sha": "69c91250858476f7aa829687a46f9e164ea51302",
       "summary": "---------- обновление мира ---------- ",
       "symbols": "updateBullets:2 hurtEnemy:30 updateNades:38 updateDrops:45 updateDrones:57 update:70 updatePlayer:72 updateEnemy:79 updateBullets:87 updateFx:107"
     },
@@ -185,7 +192,7 @@
       "symbols": "setWeapon:2 cycle:7 reload:8 fire:12 shoot:21 snd:27 throwNade:30 snd:39 dash:41 aimPoint:46 nearest:50 updatePlayer:56 angDiff:105"
     },
     "modes.js": {
-      "sha": "2899c85077f527e1a046ea0897d1326da9dd9e70",
+      "sha": "81edd75dff4a2f4e90a1ac0d2d1f4ef04a602db6",
       "summary": "---------- свободный режим ---------- ",
       "symbols": "saveFree:6 $:7 $:8 nextWx:10 freeType:11 w:13 setupFree:17 spawnBarrels:27 banner:28 freeStep:30 magSize:47 nextWave:49 spawnBarrels:51 setEvent:64 banner:66 snd:67 setEvent:70 drop:79 banner:83 spawn:85 far:91 puff:100"
     },
@@ -207,6 +214,10 @@
   },
   "map": [
     {
+      "files": "modes.js world.js",
+      "purpose": "T8: бюджет волны и лимит врагов на поле увеличены примерно в 1.5 раза, спавн быстрее; лимит 60 ради производительности."
+    },
+    {
       "files": "page.html modes.js",
       "purpose": "Выбор погоды в свободной игре; случайная погода не повторяется подряд (волны и свободный режим)."
     },
@@ -221,10 +232,6 @@
     {
       "files": "scene.js saves.js",
       "purpose": "T1, блок 2. Исправлено: box() создавал новую геометрию на каждый вызов и не освобождал её (аптечки, дроны, бочки копили "
-    },
-    {
-      "files": "interface.js style.css controls.js audio.js",
-      "purpose": "T1, блок 1. Найдено и исправлено: HUD переписывал DOM каждый кадр; цифры урона и стрелки двигались через left/top (перес"
     }
   ]
 }

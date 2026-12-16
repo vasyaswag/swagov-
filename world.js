@@ -73,7 +73,7 @@ function update(dt){
   flowT-=dt;if(flowT<=0){flowT=.3;flow();}
   if(G.queue.length){
     G.spawnT-=dt;
-    if(G.spawnT<=0&&enemies.length<Math.min(40,9+G.wave*2)){spawn(G.queue.shift());G.spawnT=Math.max(.22,1.15-G.wave*.07)*(enemies.length<4?.5:1);}
+    if(G.spawnT<=0&&enemies.length<Math.min(60,Math.round((14+G.wave*3)*DIFF[G.diff].n))){spawn(G.queue.shift());G.spawnT=Math.max(.14,.85-G.wave*.06)*(enemies.length<4?.5:1);}
   }
   for(const e of enemies.slice())if(!e.dead){
     updateEnemy(e,dt);
