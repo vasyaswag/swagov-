@@ -48,7 +48,7 @@ function magSize(i){return Math.round(WEAP[i].mag*S.clip*(1+P.lvl[i]*.15));}
 
 function nextWave(){
   G.wave++; const w=G.wave;
-  spawnBarrels();
+  spawnBarrels(); const nl=unlockLocs(w-1);
   const D=DIFF[G.diff];
   let budget=Math.round((12+w*6)*D.n);
   const FRESH={2:'runner',3:'shield',4:'sniper',6:'grenadier',7:'bomber',8:'ninja',9:'medic',11:'gunner',12:'splitter',13:'engineer'};
@@ -63,7 +63,7 @@ function nextWave(){
   let ev=null; if(w>=2)ev=nextWx(['clear','fog','night','supply']);
   setEvent(ev);
   const names={fog:'Туман!',night:'Ночной бой!',supply:'Сброс припасов!'};
-  banner(`Волна ${w}${w>LAST?' ∞':''}`+(w%5===0?' — БОСС':'')+(ev?'<br><small>'+names[ev]+'</small>':''));
+  banner(`Волна ${w}${w>LAST?' ∞':''}`+(w%5===0?' — БОСС':'')+(ev?'<br><small>'+names[ev]+'</small>':'')+(nl?'<br><small>🗺 Открыта локация: '+nl+'</small>':''));
   snd('wave'); setState('play'); writeRun();
 }
 let vis=0; /* радиус обзора в непогоду, 0 — ясно */
@@ -71,7 +71,7 @@ function setEvent(ev){
   vis=ev==='fog'?7:ev==='night'?10:0;
   tint=ev==='night'?0x8d9bc8:0xffffff;
   hemi.intensity=ev==='night'?.35:.66; sun.intensity=ev==='night'?.25:.45; hemi.color.set(ev==='night'?0x8899ff:0xfff6e0);
-  const bg=ev==='night'?0x1c2136:ev==='fog'?0xcfc8b8:0x8a6a48;
+  const bg=ev==='night'?0x1c2136:ev==='fog'?0xcfc8b8:LOC.sky;
   scene.background.set(bg); scene.fog.color.set(bg); scene.fog.near=ev==='fog'?20:60; scene.fog.far=ev==='fog'?36:100;
   if(P)P.s.material.color.set(tint);
   if(ev==='supply')for(let i=0;i<4;i++){

@@ -57,7 +57,18 @@
     {
       "id": "T5",
       "title": "Несколько детальных локаций с открытием по прохождению; переделать первую",
-      "state": "todo"
+      "state": "review",
+      "files": [
+        "scene.js",
+        "modes.js",
+        "saves.js",
+        "page.html",
+        "style.css"
+      ],
+      "accept": "4 локации, первая переделана, открытие по прохождению волн, выбор в меню",
+      "remaining": "Нужна проверка CI/сборки и ручной проход: смена локации в меню, непрерывность путей врагов, миникарта на каждой локации; при желании — авто-открытие и в свободном режиме.",
+      "evidence": "Код сохранён; успех сборки без CI-доказательств не заявляется.",
+      "lastPatch": "T5: система локаций. scene.js — мир собирается в группе locWorld и пересобирается через setLoc(i); 4 локации: Двор (переделан: трубы, грядки, колодец, стог, кусты, дорожки), Склад (контейнеры, погрузчик, прожекторы, будка), Станция (рельсы, вагоны, паровоз, вокзал, водонапорная башня), Лесная застава (снег, ели, пруд-лёд, сруб, костёр, вышка). Открытие по кампании: save.locMax растёт, когда пройдено 5/10/15 волн (nextWave → unlockLocs, баннер). Выбор — селектор #mloc в главном меню (закрытые заблокированы); newGame вызывает setLoc(save.loc); цвет неба «ясно» берётся из LOC.sky. Геометрии кэшируются (без утечек буферов), барели берутся из LOC.barrels и не ставятся внутри препятствий."
     },
     {
       "id": "T6",
@@ -106,9 +117,10 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "T5: несколько детальных локаций с открытием по прохождению, переделать первую. Затем T7, T9, T10; ревью CI для T1,T2,T3,T4,T6,T8.",
-  "active": "T5",
+  "next": "Сохранить T5 → follow T7 (редактор персонажа: скин, головные уборы, одежда, открытие достижениями).",
+  "active": "T7",
   "receipts": [
+    "8202385745390-ec576dfa-5aab-4f41-95f8-5d9d029831d3",
     "8202553079505-3708b17a-e35b-436f-add4-c59b09788c53",
     "8202553176790-73e3e68a-0b44-4b21-b260-e7ee8fa1faee",
     "8202553422704-7943654d-9076-4420-be71-485f491835cf",
@@ -122,13 +134,16 @@
     "8202554541437-4b3904ff-ab4f-40c1-833c-1e0e83ee7c25"
   ],
   "decisions": [
+    "2026-12-18 T5: локации — LOCS/setLoc в scene.js; save.loc (выбор) и save.locMax (открыто); открытие по числу пройденных волн кампании (5/10/15); при добавлении локации задать sky, ground, table, fence, barrels, build; все геометрии через shapeGeo-кэш, мир только в группе locWorld.",
     "2026-12-16 (правила сессии): работать автономно и серийно до завершения всех задач, максимум качественной работы за сессию; экономить лимиты (карта кода, точечное чтение, follow, без повторного анализа проекта); index.html собирает GitHub Actions, успех сборки без CI-доказательств не заявлять; в конце кратко сообщить, что сделано и что осталось. Меню: наклоны кнопок через --tilt/--sx, 3D-игрушка п",
     "2026-12-16: погода выбирается в свободной игре; случайная не повторяется подряд. Этапы делать подряд, сохраняя каждый, не ожидая команды.",
     "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
   ],
-  "note": "T4: миникарта теперь с разными формами значков (игрок — стрелка по направлению прицела; враги: круг пехота, треугольник быстрые, ромб стрелки, квадрат бронированные/поддержка, звезда с золотой обводкой босс; бочки — оранжевые круги, стены — коричневые прямоугольники; аптечки и припасы) и легендой #mlg под картой (две колонки, адаптивный размер). Мини-обводка для читаемости. Рисуется с прежней частотой 15 кадров/с, без новых аллокаций DOM.",
+  "note": "T5: система локаций. scene.js — мир собирается в группе locWorld и пересобирается через setLoc(i); 4 локации: Двор (переделан: трубы, грядки, колодец, стог, кусты, дорожки), Склад (контейнеры, погрузчик, прожекторы, будка), Станция (рельсы, вагоны, паровоз, вокзал, водонапорная башня), Лесная застава (снег, ели, пруд-лёд, сруб, костёр, вышка). Открытие по кампании: save.locMax растёт, когда пройдено 5/10/15 волн (nextWave → unlockLocs, баннер). Выбор — селектор #mloc в главном меню (закрытые заблокированы); newGame вызывает setLoc(save.loc); цвет неба «ясно» берётся из LOC.sky. Геометрии кэшируются (без утечек буферов), барели берутся из LOC.barrels и не ставятся внутри препятствий.",
   "changed": [
-    "interface.js",
+    "scene.js",
+    "modes.js",
+    "saves.js",
     "page.html",
     "style.css"
   ],
@@ -154,9 +169,9 @@
       "symbols": "demo:2 spawnBarrels:3 updateDemo:10 mat:21 part:22 part:28 part:29 part:31 part:32 part:34 part:35 part:36 part:37 part:38 part:39 part:40 part:41 part:42 part:43 part:44 part:45 addEventListener:50 updateToy:52 frame:68 requestAnimationFrame:69 updateToy:88 gridDirty:92"
     },
     "style.css": {
-      "sha": "c191c403eadb8cf7e718a291409cdf884ea514e4",
+      "sha": "e2b785b6f2dfe65aab1b9c6d19a57c3d25e2bb62",
       "summary": "style.css",
-      "symbols": "#gl:4 .screen:7 #menu:8 .panel:9 .panel:10 .btn:13 .btn:14 .btn:14 .btn:15 .btn:16 .main:16 .btn:17 .row:18 .row:19 .btn:19 #cards:20 .card:21 .card:22 .card:23 .card:24 .card:25 #goods:26 .good:27 .good:28 .good:29 .btn:29 .set:33 #hud:35 .tag:36 #tl:37 .bar:38 .bar:39 #tc:40 #map:41 #slots:42 .slot:43 .slot:44 .on:44 .slot:45 .no:45 #ammo:46 #ammo:47 #boss:48 #banner:49 #hint:50 #vig:51 .num:52 .arr:53 #touch:54 .stick:55 .stick:56 .tb:57 .tb:58 #bdash:59 #bnade:59 #bswap:60 #brel:60 #bpause:61 .touch:62 #slots:62 .touch:62 #ammo:62 .touch:62 #ammo:62 .touch:62 #hint:62 #rotate:63 .touch:64 #rotate:64 #menu:65 #menu:65 #menu:65 .btn:65 #menu:65 .set:65 #menu:65 .panel:65 .btn:65 .card:65 .card:65 .slot:65 #boss:65 .stencil:68 .panel:69 .panel:70 #menu:71 .mwrap:72 .logo:73 .tape:74 .logo:75 .logo:76 .modes:77 .mode:78 .mode:79 .mode:80 .mode:81 .mode:82 .mode:82 .mode:83 .mode:84 .cont:84 .mode:85 .dark:85 .row2:86 .lbl:87 .seg:88 .seg:89 .seg:90 .seg:91 .on:91 .mini-row:92 .sm:93 .sm:94 #best:95 .roster:96 .pol:97 .pol:98 .panel:99 .wide:99 .panel:100 .wide:100 .pbody:101 .box:102 .box:103 .mb:104 .chips:105 .chip:106 .chip:107 .on:107 .chip:108 .on:108 .chip:109 .chip:110 .chip:111 .ci:111 .box:112 .set:112 .box:113 .box:114 .val:114 .box:115 .seg:115 .box:116 #fnote:118 .foot:119 .foot:120 .btn:120 .roster:121 .mwrap:123 .logo:124 .tape:125 .modes:126 .mode:127 .mode:128 .cont:128 .mode:129 .mode:130 .mode:131 .sm:132 .panel:133 .wide:133 .box:134 .mode:138 .modes:139 .mode:139 .modes:140 .mode:140 .modes:141 .mode:141 .mode:142 .mode:142 .mode:143 .modes:144 .mode:144 .modes:145 .mode:145 .modes:145 .mode:145 .modes:145 .mode:145 .modes:145 .mode:145 .modes:145 .mode:145 .tape:147 .btn:149 .row:150 .btn:150 .panel:150 .btn:150 .row:151 .btn:151 .panel:151 .btn:151 .sm:152 .mini-row:153 .sm:153 .mini-row:154 .sm:154 .mini-row:155 .sm:155 .seg:156 .modes:157 .mode:157 .tape:157 .mode:157 .btn:157 .sm:157 #mlg:160 #mlg:161 #mlg:162 #mlg:163 .s-c:163 #mlg:164 .s-t:164 #mlg:165 .s-d:165 #mlg:166 .s-b:166 #mlg:167 .s-p:167 #mlg:168 .s-m:168 #mlg:169 .s-a:169 #mlg:170 .s-x:170 #mlg:171 .s-w:171"
+      "symbols": "#gl:4 .screen:7 #menu:8 .panel:9 .panel:10 .btn:13 .btn:14 .btn:14 .btn:15 .btn:16 .main:16 .btn:17 .row:18 .row:19 .btn:19 #cards:20 .card:21 .card:22 .card:23 .card:24 .card:25 #goods:26 .good:27 .good:28 .good:29 .btn:29 .set:33 #hud:35 .tag:36 #tl:37 .bar:38 .bar:39 #tc:40 #map:41 #slots:42 .slot:43 .slot:44 .on:44 .slot:45 .no:45 #ammo:46 #ammo:47 #boss:48 #banner:49 #hint:50 #vig:51 .num:52 .arr:53 #touch:54 .stick:55 .stick:56 .tb:57 .tb:58 #bdash:59 #bnade:59 #bswap:60 #brel:60 #bpause:61 .touch:62 #slots:62 .touch:62 #ammo:62 .touch:62 #ammo:62 .touch:62 #hint:62 #rotate:63 .touch:64 #rotate:64 #menu:65 #menu:65 #menu:65 .btn:65 #menu:65 .set:65 #menu:65 .panel:65 .btn:65 .card:65 .card:65 .slot:65 #boss:65 .stencil:68 .panel:69 .panel:70 #menu:71 .mwrap:72 .logo:73 .tape:74 .logo:75 .logo:76 .modes:77 .mode:78 .mode:79 .mode:80 .mode:81 .mode:82 .mode:82 .mode:83 .mode:84 .cont:84 .mode:85 .dark:85 .row2:86 .lbl:87 .seg:88 .seg:89 .seg:90 .seg:91 .on:91 .mini-row:92 .sm:93 .sm:94 #best:95 .roster:96 .pol:97 .pol:98 .panel:99 .wide:99 .panel:100 .wide:100 .pbody:101 .box:102 .box:103 .mb:104 .chips:105 .chip:106 .chip:107 .on:107 .chip:108 .on:108 .chip:109 .chip:110 .chip:111 .ci:111 .box:112 .set:112 .box:113 .box:114 .val:114 .box:115 .seg:115 .box:116 #fnote:118 .foot:119 .foot:120 .btn:120 .roster:121 .mwrap:123 .logo:124 .tape:125 .modes:126 .mode:127 .mode:128 .cont:128 .mode:129 .mode:130 .mode:131 .sm:132 .panel:133 .wide:133 .box:134 .mode:138 .modes:139 .mode:139 .modes:140 .mode:140 .modes:141 .mode:141 .mode:142 .mode:142 .mode:143 .modes:144 .mode:144 .modes:145 .mode:145 .modes:145 .mode:145 .modes:145 .mode:145 .modes:145 .mode:145 .modes:145 .mode:145 .tape:147 .btn:149 .row:150 .btn:150 .panel:150 .btn:150 .row:151 .btn:151 .panel:151 .btn:151 .sm:152 .mini-row:153 .sm:153 .mini-row:154 .sm:154 .mini-row:155 .sm:155 .seg:156 .modes:157 .mode:157 .tape:157 .mode:157 .btn:157 .sm:157 #mlg:160 #mlg:161 #mlg:162 #mlg:163 .s-c:163 #mlg:164 .s-t:164 #mlg:165 .s-d:165 #mlg:166 .s-b:166 #mlg:167 .s-p:167 #mlg:168 .s-m:168 #mlg:169 .s-a:169 #mlg:170 .s-x:170 #mlg:171 .s-w:171 .locsel:173 .locsel:174"
     },
     "audio.js": {
       "sha": "7fa438c25f832587f3cf8d133fff035e9c50701e",
@@ -184,12 +199,12 @@
       "symbols": "instanced:3 bullets:11 puff:13 shoot:22 i:23"
     },
     "scene.js": {
-      "sha": "57c5bf84c690fae82fb4af0758a875bf52262513",
+      "sha": "b4a98b2b85cbd159059854755f5a1a619ab5b329",
       "summary": "---------- сцена ---------- ",
-      "symbols": "resize:7 addEventListener:11 paperTex:13 lam:18 boxGeo:24 box:25 box:29 blobTex:35 ring:38 scorch:43 blob:47 addObs:51 house:52 box:54 box:55 addObs:56 house:58 crate:59 bags:61 addObs:65 bags:67 tree:68 box:69 addObs:71 spawnBarrels:76 box:81 addObs:82 gridDirty:84"
+      "symbols": "resize:7 addEventListener:11 paperTex:13 lam:18 boxGeo:24 box:25 blobTex:34 ring:37 scorch:42 blob:46 addObs:50 shapeGeo:57 Lbx:58 Lcone:59 Lcyl:60 Lball:61 Lframe:63 Lbx:64 house:68 box:70 box:71 box:72 box:73 addObs:75 crate:77 bags:78 addObs:82 tree:84 Lbx:85 addObs:87 buildYard:91 house:92 bags:95 Lcyl:100 Lbx:101 addObs:102 Lcone:104 Lbx:105 shipCont:109 box:111 box:113 addObs:114 pallet:116 buildDepot:117 Lbx:123 Lbx:124 addObs:125 Lbx:129 Lbx:130 addObs:131 Ltrack:135 Lbx:137 Lwheels:139 wagon:140 box:142 Lwheels:144 addObs:145 loco:147 box:149 box:150 Lcyl:151 Lwheels:152 addObs:153 buildStation:155 Ltrack:156 wagon:157 wagon:158 Lbx:160 Lbx:161 Lbx:162 addObs:163 Lcyl:166 addObs:167 crate:170 fir:174 addObs:177 buildForest:179 Lcyl:182 box:185 box:186 box:187 box:188 addObs:189 Lcone:192 bags:194 Lball:195 Lbx:199 addObs:200 setLoc:211 Lframe:218 unlockLocs:223 fillLocSel:230 fillLocSel:236 spawnBarrels:239 box:245 addObs:246 gridDirty:248 setLoc:250"
     },
     "saves.js": {
-      "sha": "5231527c6376aa109e660cb50cef79c45414116d",
+      "sha": "7d100e3919c8f596a2e0327f0b07b6a1ba327011",
       "summary": "---------- состояние ---------- ",
       "symbols": "actor:7 free:12 clearWorld:14 setEvent:24 readRun:31 writeRun:35 applyRun:41 newGame:50 clearWorld:51 addGun:55 spawnBarrels:59 addGun:61"
     },
@@ -219,12 +234,12 @@
       "symbols": "setWeapon:2 cycle:7 reload:8 fire:12 shoot:21 snd:27 throwNade:30 snd:39 dash:41 aimPoint:46 nearest:50 updatePlayer:56 angDiff:105"
     },
     "modes.js": {
-      "sha": "81edd75dff4a2f4e90a1ac0d2d1f4ef04a602db6",
+      "sha": "383b7ce6129386db2dd0aa1933eb309b49fbb770",
       "summary": "---------- свободный режим ---------- ",
       "symbols": "saveFree:6 $:7 $:8 nextWx:10 freeType:11 w:13 setupFree:17 spawnBarrels:27 banner:28 freeStep:30 magSize:47 nextWave:49 spawnBarrels:51 setEvent:64 banner:66 snd:67 setEvent:70 drop:79 banner:83 spawn:85 far:91 puff:100"
     },
     "page.html": {
-      "sha": "8734ec791a096a4e3d5962d17719654b27d77dc6",
+      "sha": "41614eed0b9e11f45a16941b8f48e919ac0b6e8e",
       "summary": "fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
       "symbols": ""
     },
@@ -241,6 +256,10 @@
   },
   "map": [
     {
+      "files": "scene.js modes.js saves.js page.html style.css",
+      "purpose": "T5: система локаций. scene.js — мир собирается в группе locWorld и пересобирается через setLoc(i); 4 локации: Двор (пере"
+    },
+    {
       "files": "interface.js page.html style.css",
       "purpose": "T4: миникарта теперь с разными формами значков (игрок — стрелка по направлению прицела; враги: круг пехота, треугольник "
     },
@@ -255,10 +274,6 @@
     {
       "files": "modes.js world.js",
       "purpose": "T8: бюджет волны и лимит врагов на поле увеличены примерно в 1.5 раза, спавн быстрее; лимит 60 ради производительности."
-    },
-    {
-      "files": "page.html modes.js",
-      "purpose": "Выбор погоды в свободной игре; случайная погода не повторяется подряд (волны и свободный режим)."
     }
   ]
 }

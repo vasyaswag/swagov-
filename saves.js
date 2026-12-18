@@ -48,7 +48,7 @@ function applyRun(d){
 
 let lastMode='camp';
 function newGame(data,free){
-  clearWorld(); audioInit(); lastMode=free?'free':'camp';
+  clearWorld(); setLoc(save.loc); audioInit(); lastMode=free?'free':'camp';
   S={dmg:1,maxhp:100,speed:6,bounce:0,vamp:0,multi:0,crit:.05,magnet:2.2,reload:1,drone:0,rate:1,pierce:0,armor:1,boom:0,dash:1.5,greed:1,regen:0,nadeR:1,clip:1,ice:0};
   P=Object.assign(actor(ART.player,2,0,.6),{x:0,z:0,hp:100,ang:0,inv:0,dash:0,dashT:0,dx:1,dz:0,nades:2,cd:0,rel:0,w:0,walk:0,
     own:[1,0,0,0,0],lvl:[0,0,0,0,0],ammo:[12,0,0,0,0],res:[Infinity,0,0,0,0]});

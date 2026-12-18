@@ -169,3 +169,6 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 #mlg .s-a{background:#ffc928;border:1px solid #2e2619}
 #mlg .s-x{background:#e07b1a;border:1px solid #2e2619;border-radius:50%}
 #mlg .s-w{background:#8a6a48}
+
+.locsel{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.7em;font-weight:700;color:#f4ead2;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.locsel select{max-width:100%}
