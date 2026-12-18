@@ -14,6 +14,7 @@ function hurtEnemy(e,dmg,crit,silent,kx,kz){
 }
 function kill(e){
   e.dead=true; G.kills++; G.streak++; G.streakT=3.5; G.best=Math.max(G.best,G.streak);
+  if(G.streak===10||G.streak===25||G.streak===50)banner('Серия '+G.streak+'!');
   const mult=Math.min(4,1+Math.floor(G.streak/5)*.5);
   const coin=e.f.coin*(e.elite?3:1);
   G.score+=Math.round(coin*10*mult*DIFF[G.diff].score);

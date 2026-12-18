@@ -129,7 +129,15 @@
     {
       "id": "T10",
       "title": "Придумать и реализовать дополнительные улучшения",
-      "state": "todo"
+      "state": "review",
+      "files": [
+        "interface.js",
+        "damage.js"
+      ],
+      "accept": "Полезные мелкие улучшения без просадок производительности.",
+      "remaining": "Проверить в браузере после сборки; при желании добавить ещё улучшений.",
+      "evidence": "CI не проверялся.",
+      "lastPatch": "T10: при малом здоровье красная виньетка пульсирует (вместо ровной); баннер «Серия N!» на 10, 25 и 50 убийствах подряд."
     }
   ],
   "errors": {},
@@ -139,9 +147,10 @@
   "goal": "Бумажный фронт — 3D-игра с волнами и свободным режимом.",
   "architecture": "page.html + style.css + JS в общей области видимости по порядку build.py. core — настройки, audio — звук, sprites — рисунки, scene — мир, navigation — пути, effects — эффекты, balance — характеристики, saves — забег, modes — режимы, damage — урон и предметы, player — действия, enemies — противники, world — обновление, interface — HUD, menus — меню, controls — ввод, loop — запуск. Three.js r128 с CDN.",
   "style": "Бумажная диорама, крафт, оливковый и красный. Русский интерфейс, ПК и сенсорное управление.",
-  "next": "T10: придумать и реализовать дополнительные улучшения (follow T10).",
+  "next": "Проверить CI-сборку (resume_project ci:true); при успехе перевести задачи в done с доказательствами.",
   "active": "T10",
   "receipts": [
+    "8202385308666-64cd2b15-a2b6-4b00-b662-b0a815444b53",
     "8202385341468-9cb54a7a-088f-45f4-aaad-f7455f8f5e34",
     "8202385567851-549b91d3-10b4-46b7-a8a8-aafcb7678a9e",
     "8202385745390-ec576dfa-5aab-4f41-95f8-5d9d029831d3",
@@ -165,9 +174,10 @@
     "2026-12-16: погода выбирается в свободной игре; случайная не повторяется подряд. Этапы делать подряд, сохраняя каждый, не ожидая команды.",
     "Правила пользователя (2026-12-16): все требования, задачи, решения, ошибки и дальнейшие действия записывать в память через save_edit; не терять прежние задачи; обновлять статусы, сохранять каждый рабочий блок и проверять успех. Сохранять художественный стиль, производительность, плавность, совместимость с ПК и телефонами. Исправлять первопричины и аналогичные проблемы во всём проекте. Экономить ли"
   ],
-  "note": "T9: фигуры игрока и врагов стали объёмнее и разнее — градиентная заливка торса и головы, уши, нос, белки глаз, румянец, волосы; новые признаки (fat, vest, pads, beard, stache, glasses, goggles, boot, hair) и разные головные уборы по типам врагов; общий проход света/тени (source-atop) по всему силуэту.",
+  "note": "T10: при малом здоровье красная виньетка пульсирует (вместо ровной); баннер «Серия N!» на 10, 25 и 50 убийствах подряд.",
   "changed": [
-    "sprites.js"
+    "interface.js",
+    "damage.js"
   ],
   "index": {
     "controls.js": {
@@ -176,7 +186,7 @@
       "symbols": "addEventListener:2 addEventListener:14 addEventListener:15 addEventListener:16 addEventListener:17 addEventListener:18 addEventListener:19 addEventListener:20 addEventListener:33 $:38 lift:40 addEventListener:45 $:47"
     },
     "interface.js": {
-      "sha": "e02761abb02d3a91e82cccdee0bcc777ee9e5d38",
+      "sha": "7d4d97eb1c59a57d64cbdf9592b50ce7cbbc5985",
       "summary": "---------- интерфейс ---------- ",
       "symbols": "mmss:3 drawWeather:9 w:11 setState:16 $:20 $:21 releaseInput:22 releaseInput:26 drawSlots:31 $:32 hudText:36 hudHtml:37 hudStyle:38 project:40 hud:41 hudText:42 hudStyle:43 hudText:44 hudText:45 hudText:46 hudHtml:48 boss:49 $:50 hudStyle:53 $:57 mark:80 drawMap:89 g:90 drawWeather:92 see:93 dot:94 showCards:104 pool:105 $:108 $:113 takeCard:117 goods:118 need:125 showShop:131 $:132 goods:133 $:140 finish:143 runStats:147 $:148 $:151 $:152 snd:154 pause:156 saveFree:167 $:181 $:182 $:183"
     },
@@ -236,9 +246,9 @@
       "symbols": "iconURL:3 bindSeg:4 buildFree:16 repaint:17 chips:18 chips:28 chips:29 chips:30 repaint:35 note:38 $:39 $:40 initMenuUI:43 $:44 $:47 $:49 buildFree:50 lookOpen:55 achName:56 refreshPlayerArt:57 chipRow:64 renderChars:77 chipRow:79 $:87"
     },
     "damage.js": {
-      "sha": "94e5aa025b18ac90d7f64df15534a421974659b6",
+      "sha": "54d4ee8b3b31fdbc2512b4e56a65a779f2ec3840",
       "summary": "---------- урон ---------- ",
-      "symbols": "num:3 hurtEnemy:8 kill:15 puff:26 hurtPlayer:33 puff:38 explode:42 snd:43 puff:44 barrels:49 zone:55 dropZone:62 drop:67 collect:75 snd:77 num:82"
+      "symbols": "num:3 hurtEnemy:8 kill:15 puff:27 hurtPlayer:34 puff:39 explode:43 snd:44 puff:45 barrels:50 zone:56 dropZone:63 drop:68 collect:76 snd:78 num:83"
     },
     "build.py": {
       "sha": "d0954f9a244777b48ffb6f2939757cf523eda84f",
@@ -278,6 +288,10 @@
   },
   "map": [
     {
+      "files": "interface.js damage.js",
+      "purpose": "T10: при малом здоровье красная виньетка пульсирует (вместо ровной); баннер «Серия N!» на 10, 25 и 50 убийствах подряд."
+    },
+    {
       "files": "sprites.js",
       "purpose": "T9: фигуры игрока и врагов стали объёмнее и разнее — градиентная заливка торса и головы, уши, нос, белки глаз, румянец, "
     },
@@ -292,10 +306,6 @@
     {
       "files": "interface.js page.html style.css",
       "purpose": "T4: миникарта теперь с разными формами значков (игрок — стрелка по направлению прицела; враги: круг пехота, треугольник "
-    },
-    {
-      "files": "loop.js style.css",
-      "purpose": "T6, блок 1: в меню добавлена 3D-игрушка-витрина (бумажный солдатик на картонной подставке, контур как у спрайтов), медле"
     }
   ]
 }

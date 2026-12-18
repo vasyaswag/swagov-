@@ -50,7 +50,7 @@ function hud(dt){
   $('boss').hidden=!boss;
   if(boss){hudText('bossname',boss.f.boss);hudStyle($('bossb'),'width',Math.max(0,boss.hp/boss.max*100).toFixed(1)+'%');}
   G.hurt=Math.max(0,G.hurt-dt*2.5);
-  hudStyle($('vig'),'opacity',Math.max(G.hurt,P.hp<S.maxhp*.25?.45:0).toFixed(2));
+  hudStyle($('vig'),'opacity',Math.max(G.hurt,P.hp<S.maxhp*.25?.32+.18*Math.sin(G.time*6):0).toFixed(2));
   bannerT-=dt;hudStyle($('banner'),'opacity',clamp(bannerT*2,0,1).toFixed(2));
   let hint='';
   if(G.wave===1&&G.time<18)hint=G.time<6?(isTouch?'Левый палец — ходить':'WASD — ходить'):G.time<12?(isTouch?'Правый палец — целиться и стрелять':'Мышь — целиться, ЛКМ — стрелять, R — перезарядка'):(isTouch?'💨 — рывок, 💣 — граната':'Пробел — рывок, G — граната');
