@@ -176,3 +176,34 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 .chip.lock{opacity:.55;filter:grayscale(.6)}
 .toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1.5deg);z-index:60;padding:.6em 1em;background:#e8c98a;color:#3a2c1e;border:2px dashed #8a5a2a;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:toastIn .35s ease-out;pointer-events:none;max-width:90vw;text-align:center}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px) rotate(-1.5deg)}}
+
+/* ---------- T11: новое меню — сетка без наклонов и наездов ---------- */
+#menu .mwrap{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:12px;width:min(460px,100%)}
+#menu .modes{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#menu .mode,#menu .mode:hover,#menu .mode:focus-visible,#menu .mode:active{--tilt:0deg;--sx:0px}
+#menu .mode{grid-column:auto;border:0;border-radius:16px;padding:10px 16px;min-height:56px;color:#2e2619;background:linear-gradient(180deg,#e0bd8a,#b98f58);box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+#menu .mode.cont{background:linear-gradient(180deg,#d0503a,#a23624);color:#fff6e2}
+#menu .mode.dark{background:linear-gradient(180deg,#6d8a4a,#48602f);color:#fff6e2}
+#menu .mode b{letter-spacing:.04em}
+#menu .mode:hover,#menu .mode:focus-visible{box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+#menu .mode:active{box-shadow:0 3px 8px rgba(0,0,0,.4)}
+#menu .mset{display:grid;gap:10px;padding:12px;border-radius:16px;background:rgba(24,18,10,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#menu .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+#menu .locsel{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;justify-items:stretch;text-align:left}
+#menu .locsel select{width:100%;padding:9px 12px;border:0;border-radius:10px;background:#fff8e8;color:#2e2619;font:700 15px Rubik,"Trebuchet MS",sans-serif}
+#menu .row2{display:grid;gap:4px}
+#menu .seg{min-width:0;transform:none;border:0;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(46,38,25,.3)}
+#menu .seg button{padding:9px 4px;border-right:1px solid rgba(46,38,25,.25)}
+#menu .seg button:last-child{border-right:0}
+#menu .mini-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#menu .sm,#menu .mini-row .sm:nth-child(n){transform:none;border:0;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.3);white-space:normal;padding:8px 6px;line-height:1.15}
+#menu .mini-row .sm:hover{transform:translateY(-2px)}
+@media (orientation:landscape) and (max-height:560px){
+ #menu .mwrap{width:min(780px,72vw);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"logo logo" "modes sets" "modes best";gap:8px 14px}
+ #menu .logo{grid-area:logo;margin:0}#menu .modes{grid-area:modes;gap:7px}#menu .mset{grid-area:sets;padding:8px;gap:7px}#menu #best{grid-area:best;align-self:start;margin:0}
+ #menu .mode{min-height:0;padding:6px 12px}#menu .mode.cont{grid-column:auto}
+ #menu .mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #menu .sm{padding:6px 4px;font-size:12px}
+ #menu .locsel select{padding:6px 10px;font-size:14px}
+ #menu .seg button{padding:6px 2px;font-size:12px}
+}
