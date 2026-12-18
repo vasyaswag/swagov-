@@ -1203,6 +1203,7 @@ function hurtEnemy(e,dmg,crit,silent,kx,kz){
 }
 function kill(e){
   e.dead=true; G.kills++; G.streak++; G.streakT=3.5; G.best=Math.max(G.best,G.streak);
+  if(G.streak===10||G.streak===25||G.streak===50)banner('Серия '+G.streak+'!');
   const mult=Math.min(4,1+Math.floor(G.streak/5)*.5);
   const coin=e.f.coin*(e.elite?3:1);
   G.score+=Math.round(coin*10*mult*DIFF[G.diff].score);
@@ -1833,7 +1834,7 @@ function hud(dt){
   $('boss').hidden=!boss;
   if(boss){hudText('bossname',boss.f.boss);hudStyle($('bossb'),'width',Math.max(0,boss.hp/boss.max*100).toFixed(1)+'%');}
   G.hurt=Math.max(0,G.hurt-dt*2.5);
-  hudStyle($('vig'),'opacity',Math.max(G.hurt,P.hp<S.maxhp*.25?.45:0).toFixed(2));
+  hudStyle($('vig'),'opacity',Math.max(G.hurt,P.hp<S.maxhp*.25?.32+.18*Math.sin(G.time*6):0).toFixed(2));
   bannerT-=dt;hudStyle($('banner'),'opacity',clamp(bannerT*2,0,1).toFixed(2));
   let hint='';
   if(G.wave===1&&G.time<18)hint=G.time<6?(isTouch?'Левый палец — ходить':'WASD — ходить'):G.time<12?(isTouch?'Правый палец — целиться и стрелять':'Мышь — целиться, ЛКМ — стрелять, R — перезарядка'):(isTouch?'💨 — рывок, 💣 — граната':'Пробел — рывок, G — граната');
