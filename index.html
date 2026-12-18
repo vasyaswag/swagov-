@@ -181,6 +181,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 
 .locsel{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.7em;font-weight:700;color:#f4ead2;text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .locsel select{max-width:100%}
+
+.chip.lock{opacity:.55;filter:grayscale(.6)}
+.toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1.5deg);z-index:60;padding:.6em 1em;background:#e8c98a;color:#3a2c1e;border:2px dashed #8a5a2a;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:toastIn .35s ease-out;pointer-events:none;max-width:90vw;text-align:center}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px) rotate(-1.5deg)}}
 </style>
 </head>
 <body>
@@ -214,6 +218,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
    <button class="mode cont" data-a="cont" id="bcont" hidden><img alt="" id="icc"><span><b class="stencil">Продолжить</b><small id="bconts"></small></span></button>
    <button class="mode" data-a="start"><img alt="" id="ic1"><span><b class="stencil">Кампания</b><small>20 волн и 4 босса</small></span></button>
    <button class="mode dark" data-a="free"><img alt="" id="ic2"><span><b class="stencil">Свободный режим</b><small>Орды врагов, свои правила</small></span></button>
+    <button class="mode" data-a="chars"><img alt="" id="ic3"><span><b class="stencil">Персонаж</b><small>Кожа, головные уборы, одежда</small></span></button>
     <label class="set locsel">🗺 Локация <select id="mloc"></select></label>
   </div>
   <div class="row2"><span class="lbl">Сложность</span><div class="seg" data-seg="diff"><button data-v="0">Обычная</button><button data-v="1">Сложная</button><button data-v="2">Кошмар</button></div></div>
@@ -280,6 +285,18 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
  <div class="foot"><button class="btn stencil" data-a="menu">Назад</button><button class="btn main stencil" data-a="gofree">В бой</button></div>
 </div></div>
 
+<div class="screen" id="chars" hidden><div class="panel wide">
+ <h2 class="stencil">Персонаж</h2>
+ <div class="pbody">
+  <section class="box"><canvas id="chprev" width="128" height="160" style="display:block;margin:0 auto;height:160px;max-width:100%"></canvas></section>
+  <section class="box"><h3>Кожа</h3><div class="chips" id="chS"></div></section>
+  <section class="box"><h3>Головной убор</h3><div class="chips" id="chH"></div></section>
+  <section class="box"><h3>Одежда</h3><div class="chips" id="chO"></div></section>
+  <section class="box"><h3>Достижения <small id="chA"></small></h3><div class="chips" id="chAll"></div></section>
+ </div>
+ <div class="foot"><button class="btn main stencil" data-a="menu">Готово</button></div>
+</div></div>
+
 <div class="screen" id="pick" hidden><div class="panel">
  <h2 class="stencil">Выберите улучшение</h2><div id="cards"></div>
 </div></div>
@@ -317,6 +334,35 @@ const LAST=20, BOSSES=['tank','general','heli','shredder'];
 try{Object.assign(save,JSON.parse(localStorage.getItem('paperfront')||'{}'));}catch(e){}
 function store(){try{localStorage.setItem('paperfront',JSON.stringify(save));}catch(e){}}
 
+
+/* ---------- достижения: открывают кожу, головные уборы и одежду в редакторе персонажа ---------- */
+const ACH=[
+  {id:'first',n:'Новобранец',d:'Победите первого врага',t:s=>(s.tk|0)>=1},
+  {id:'k100',n:'Сотня',d:'Победите 100 врагов за всё время',t:s=>(s.tk|0)>=100},
+  {id:'k500',n:'Мясорубка',d:'Победите 500 врагов за всё время',t:s=>(s.tk|0)>=500},
+  {id:'w5',n:'Закалённый',d:'Дойдите до 5 волны кампании',t:s=>(s.mw|0)>=5},
+  {id:'w10',n:'Ветеран',d:'Дойдите до 10 волны кампании',t:s=>(s.mw|0)>=10},
+  {id:'w15',n:'Герой фронта',d:'Дойдите до 15 волны кампании',t:s=>(s.mw|0)>=15},
+  {id:'win',n:'Победитель',d:'Пройдите все 20 волн кампании',t:s=>!!s.win},
+  {id:'streak',n:'Серийный',d:'Серия из 10 убийств подряд',t:s=>(s.bs|0)>=10},
+  {id:'free5',n:'Стойкий',d:'Продержитесь 5 минут в свободном режиме',t:s=>(s.ft|0)>=300},
+  {id:'trip',n:'Путешественник',d:'Откройте все локации',t:s=>(s.locMax|0)>=3}
+];
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+function checkAchs(){
+  save.ach=save.ach||{}; const got=[];
+  ACH.forEach(a=>{if(!save.ach[a.id]&&a.t(save)){save.ach[a.id]=1;got.push(a);}});
+  if(got.length){store();got.forEach((a,i)=>setTimeout(()=>toast('🏅 '+a.n+' · новое в «Персонаже»'),i*1300));}
+  return got;
+}
+/* итоги забега: накопление статистики и проверка достижений */
+function runStats(win){
+  save.tk=(save.tk|0)+(G.kills|0);
+  if((G.best|0)>(save.bs|0))save.bs=G.best|0;
+  if(G.free){if(G.time>(save.ft|0))save.ft=Math.floor(G.time);}
+  else{if(G.wave>(save.mw|0))save.mw=G.wave;if(win)save.win=1;}
+  store(); checkAchs();
+}
 /* ---------- звук ---------- */
 let AC=null,noise=null,sfxG,musG,musT=0,musI=0;
 function audioInit(){
@@ -393,7 +439,7 @@ function figure(o,ph,atk){
   const c=cv(128,160),g=c.getContext('2d');
   const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   const C=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
-  const skin='#f0c59a',boot='#33281c';
+  const skin=o.skin||'#f0c59a',boot='#33281c';
   const s1=Math.sin(ph),amp=atk?.35:.72;
   const drop=atk?2:34*(1-Math.cos(amp*Math.abs(s1)));
   const lean=atk?.08:.03+Math.sin(ph*2)*.012;
@@ -424,8 +470,20 @@ function figure(o,ph,atk){
     C(64,46,26,skin);C(72,44,3.5,'#222');C(86,44,3.5,'#222');
     if(atk)R(72,54,13,7,'#5a1a10');else R(72,57,13,3,'#8a4a35');
     if(o.angry){g.strokeStyle='#222';g.lineWidth=3;g.beginPath();g.moveTo(66,35);g.lineTo(77,39);g.moveTo(82,39);g.lineTo(91,35);g.stroke();}
-    g.fillStyle=o.hat;g.beginPath();g.arc(64,38,30,Math.PI,0);g.fill();R(31,35,68,7,o.hat);R(31,35,68,3,shade(o.hat,18));
-    if(o.cap){R(66,34,40,7,'#222');C(64,20,6,'#e8c547');}
+    const hs=o.hs||'helm',hc=o.hat;
+    if(hs==='helm'||hs==='cap'){
+      g.fillStyle=hc;g.beginPath();g.arc(64,38,hs==='cap'?28:30,Math.PI,0);g.fill();
+      if(hs==='helm'){R(31,35,68,7,hc);R(31,35,68,3,shade(hc,18));}else{R(40,34,48,5,shade(hc,-14));R(66,34,40,7,shade(hc,-34));}
+      if(o.cap){R(66,34,40,7,'#222');C(64,20,6,'#e8c547');}
+    }else if(hs==='beanie'){
+      g.fillStyle=hc;g.beginPath();g.arc(64,40,27,Math.PI,0);g.fill();R(37,34,54,8,shade(hc,-22));for(let k=0;k<4;k++)R(44+k*11,30,4,5,shade(hc,-30));C(64,12,6,'#f4ead2');
+    }else if(hs==='cowboy'){
+      R(24,34,80,6,'#7a5433');R(24,34,80,2,'#9a6a3c');R(44,12,40,23,'#8a5f38');R(44,28,40,5,'#3a2c1e');
+    }else if(hs==='top'){
+      R(34,34,60,6,'#262626');R(46,4,36,31,'#303030');R(46,26,36,5,'#c23b2a');
+    }else if(hs==='crown'){
+      R(42,26,44,10,'#e8c547');g.fillStyle='#e8c547';for(let k=0;k<4;k++){g.beginPath();g.moveTo(42+k*11,26);g.lineTo(47+k*11,12);g.lineTo(53+k*11,26);g.fill();}C(64,30,2.5,'#c23b2a');
+    }
     if(o.band)R(36,26,56,7,o.band);
     if(o.cross){R(59,14,10,4,'#d12');R(62,11,4,10,'#d12');}
     if(o.mask){R(38,48,56,24,o.mask);R(70,41,26,8,skin);C(74,45,3,'#222');C(88,45,3,'#222');}
@@ -505,6 +563,23 @@ function shredderArt(i){
   R(8,90+sh,30,100,'#2b2e35');R(218,90-sh,30,100,'#2b2e35');
   return c;
 }
+/* внешность героя: выбор в save.ch {s,h,o}; поле a — id достижения, которое открывает предмет */
+const SKINS=[{n:'Светлая',c:'#f0c59a'},{n:'Загорелая',c:'#d9a066'},{n:'Смуглая',c:'#a8714a'},{n:'Тёмная',c:'#6f4a33'},{n:'Бумажная',c:'#efe3c4',a:'k100'},{n:'Зелёная',c:'#9ccf7a',a:'w10'},{n:'Золотая',c:'#e8c547',a:'win'}];
+const HATS=[{n:'Каска',k:'helm'},{n:'Кепка',k:'cap'},{n:'Без шапки',k:'none'},{n:'Шапка',k:'beanie',a:'first'},{n:'Ковбойская',k:'cowboy',a:'k100'},{n:'Цилиндр',k:'top',a:'streak'},{n:'Корона',k:'crown',a:'win'}];
+const OUTFITS=[
+  {n:'Зелёная форма',o:{body:'#3f7a68',pants:'#2f5a4d',hat:'#5c8f55',scarf:'#c23b2a'}},
+  {n:'Пустынная',a:'w5',o:{body:'#b8975a',pants:'#8a6f3f',hat:'#a08048',scarf:'#7a4327'}},
+  {n:'Зимняя',a:'w10',o:{body:'#d9dde0',pants:'#8a97a3',hat:'#aab6c0',scarf:'#3f6a80'}},
+  {n:'Лесной камуфляж',a:'trip',o:{body:'#4f5f2f',pants:'#3a4624',hat:'#59633a',scarf:'#8a4a2a',belt:1}},
+  {n:'Командир',a:'k500',o:{body:'#a8432f',pants:'#4a2a22',hat:'#7a2f22',scarf:'#e8c547'}},
+  {n:'Спецназ',a:'streak',o:{body:'#2b2f38',pants:'#1f2228',hat:'#3a3f4b',scarf:'#c23b2a'}},
+  {n:'Золотой генерал',a:'win',o:{body:'#c8a43a',pants:'#5a4a2a',hat:'#e8c547',scarf:'#8a1f1f',medals:1}}
+];
+function applyLook(){
+  const c=save.ch||{},ok=it=>!it.a||!!(save.ach&&save.ach[it.a]),pk=(L,i)=>{const it=L[i|0];return it&&ok(it)?it:L[0];};
+  const sk=pk(SKINS,c.s),h=pk(HATS,c.h),o=pk(OUTFITS,c.o);
+  OPT.player=Object.assign({gun:'hold',pack:'#8a6a3f'},o.o,{skin:sk.c,hs:h.k});
+}
 const OPT={
   player:{body:'#3f7a68',pants:'#2f5a4d',hat:'#5c8f55',scarf:'#c23b2a',pack:'#8a6a3f',gun:'hold'},
   inf:{body:'#a5683c',pants:'#7d4d2c',hat:'#7a4327',gun:'rifle',angry:1},
@@ -521,6 +596,7 @@ const OPT={
   splitter:{body:'#c59b68',pants:'#8a5a2a',hat:'#c59b68',fold:1,angry:1},
   mini:{body:'#e8c98a',pants:'#8a5a2a',hat:'#8a5a2a',gun:'knife',angry:1}
 };
+applyLook();
 const BIG={tank:{fn:tankArt,n:4,atk:-1,col:'#8b5a36'},turret:{fn:turretArt,n:2,atk:1,col:'#8b3b2b'},heli:{fn:heliArt,n:4,atk:-1,col:'#6d7a44'},shredder:{fn:shredderArt,n:4,atk:-1,col:'#4a4e57'}};
 function buildArt(k){
   const B=BIG[k],cvs=[];
@@ -771,7 +847,7 @@ function setLoc(i){
 function unlockLocs(done){
   let name=null;
   for(let i=(save.locMax|0)+1;i<LOCS.length;i++)if(done>=LOCS[i].need){save.locMax=i;name=LOCS[i].name;}
-  if(name){store();fillLocSel();}
+  if(name){store();fillLocSel();checkAchs();}
   return name;
 }
 const mloc=$('mloc');
@@ -780,7 +856,7 @@ function fillLocSel(){
   LOCS.forEach((l,i)=>{const o=document.createElement('option');o.value=i;const open=i<=(save.locMax|0);o.disabled=!open;o.textContent=open?l.name:'🔒 '+l.name+' — пройти '+l.need+' волн';mloc.appendChild(o);});
   mloc.value=clamp(save.loc|0,0,save.locMax|0);
 }
-if(mloc)mloc.onchange=function(){save.loc=+this.value;store();};
+if(mloc)mloc.onchange=function(){save.loc=+this.value;store();if(!P&&state==='menu'){clearWorld();setLoc(save.loc);demo();}};
 fillLocSel();
 
 const barrelGeo=new THREE.CylinderGeometry(.55,.55,1.2,12);
@@ -1043,7 +1119,7 @@ function magSize(i){return Math.round(WEAP[i].mag*S.clip*(1+P.lvl[i]*.15));}
 
 function nextWave(){
   G.wave++; const w=G.wave;
-  spawnBarrels(); const nl=unlockLocs(w-1);
+  spawnBarrels(); const nl=unlockLocs(w-1); save.mw=Math.max(save.mw|0,w); checkAchs();
   const D=DIFF[G.diff];
   let budget=Math.round((12+w*6)*D.n);
   const FRESH={2:'runner',3:'shield',4:'sniper',6:'grenadier',7:'bomber',8:'ninja',9:'medic',11:'gunner',12:'splitter',13:'engineer'};
@@ -1692,7 +1768,7 @@ function updateFx(dt){
 }
 
 /* ---------- интерфейс ---------- */
-const SCREENS=['menu','how','settings','fsetup','pause','pick','shop','end'];
+const SCREENS=['menu','how','settings','fsetup','chars','pause','pick','shop','end'];
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 /* пелена погоды: круг обзора вокруг героя, двигается только transform */
 const haze=document.createElement('div'),hazeV=new THREE.Vector3();
@@ -1837,6 +1913,7 @@ function finish(win){
   const fr=!!G.free;
   if(fr){if(G.score>(save.bestFree||0)){save.bestFree=G.score;store();}}
   else if(G.score>save.best){save.best=G.score;store();}
+  runStats(win);
   $('endt').textContent=fr?'Бой окончен':win?'Победа!':'Боец смят';
   const rows=fr?[['Время боя',mmss(G.time)],['Убито врагов',G.kills],['Очки',G.score],['Рекорд режима',save.bestFree||0],['Лучшая серия',G.best],['Урон',Math.round(G.dmgDone)]]
     :[['Волна',G.wave],['Очки',G.score],['Рекорд',save.best],['Убито врагов',G.kills],['Лучшая серия',G.best],['Урон',Math.round(G.dmgDone)],['Время боя',mmss(G.time)]];
@@ -1849,6 +1926,7 @@ function pause(){if(state==='play')setState('pause');}
 const ACT={
   start:()=>newGame(),
   again:()=>lastMode==='free'?newGame(null,true):newGame(),
+  chars:()=>{renderChars();setState('chars');},
   free:()=>{prev='menu';$('fnote').textContent='';setState('fsetup');},
   freecfg:()=>{clearWorld();demo();$('fnote').textContent='';setState('fsetup');},
   gofree:()=>{
@@ -1917,7 +1995,7 @@ function buildFree(){
   [['finf','inf'],['fgod','god'],['felite','elite'],['fcards','cards']].forEach(([id,k])=>{$(id).checked=!!FC[k];$(id).addEventListener('change',e=>{FC[k]=e.target.checked?1:0;saveFree();});});
 }
 function initMenuUI(){
-  $('ic1').src=$('icc').src=iconURL('player');
+  $('ic1').src=$('icc').src=$('ic3').src=iconURL('player');
   const hc=cv(150,84),g=hc.getContext('2d');
   [['gunner',0],['inf',46],['ninja',92]].forEach(([k,x])=>g.drawImage(ART[k].cv,x,2,64,80));
   $('ic2').src=hc.toDataURL();
@@ -1926,10 +2004,46 @@ function initMenuUI(){
   buildFree();bindSeg();
 }
 
+
+/* ---------- редактор персонажа ---------- */
+const lookOpen=it=>!it.a||!!(save.ach&&save.ach[it.a]);
+const achName=id=>(ACH.find(a=>a.id===id)||{}).n||id;
+function refreshPlayerArt(){
+  const d=Object.getOwnPropertyDescriptor(ART,'player');
+  if(d&&d.value)d.value.f.forEach(a=>a.forEach(t=>t.dispose()));
+  delete iconCache.player; applyLook();
+  Object.defineProperty(ART,'player',{configurable:true,enumerable:true,get(){const v=buildArt('player');Object.defineProperty(ART,'player',{value:v,enumerable:true});return v;}});
+  const u=iconURL('player');['ic1','icc','ic3'].forEach(id=>{const e=$(id);if(e)e.src=u;});
+}
+function chipRow(host,list,key){
+  host.innerHTML='';
+  list.forEach((it,i)=>{
+    const open=lookOpen(it),b=document.createElement('button');b.type='button';
+    b.className='chip'+(open?'':' lock')+(((save.ch||{})[key]|0)===i?' on':'');
+    b.innerHTML='<span>'+(open?'':'🔒 ')+it.n+'</span>';
+    b.onclick=()=>{
+      if(!open){toast('🔒 «'+it.n+'»: достижение «'+achName(it.a)+'»');snd('block');return;}
+      save.ch=Object.assign({s:0,h:0,o:0},save.ch); save.ch[key]=i; store(); refreshPlayerArt(); renderChars(); snd('block');
+    };
+    host.appendChild(b);
+  });
+}
+function renderChars(){
+  save.ch=Object.assign({s:0,h:0,o:0},save.ch);
+  chipRow($('chS'),SKINS,'s'); chipRow($('chH'),HATS,'h'); chipRow($('chO'),OUTFITS,'o');
+  const g=$('chprev').getContext('2d'); g.clearRect(0,0,128,160); g.drawImage(ART.player.cv,0,0);
+  const host=$('chAll'); host.innerHTML=''; let n=0;
+  ACH.forEach(a=>{
+    const done=!!(save.ach&&save.ach[a.id]); if(done)n++;
+    const b=document.createElement('button');b.type='button';b.className='chip'+(done?' on':' lock');
+    b.innerHTML='<span>'+(done?'🏅 ':'🔒 ')+a.n+'</span>'; b.onclick=()=>toast(a.n+': '+a.d); host.appendChild(b);
+  });
+  $('chA').textContent=n+' / '+ACH.length;
+}
 /* ---------- управление ---------- */
 addEventListener('keydown',e=>{
   if(e.code==='Escape'){
-    if(state==='play')pause();else if(state==='pause')setState('play');else if(state==='how'||state==='settings')setState(prev);else if(state==='fsetup')setState('menu');
+    if(state==='play')pause();else if(state==='pause')setState('play');else if(state==='how'||state==='settings')setState(prev);else if(state==='fsetup'||state==='chars')setState('menu');
     return;
   }
   if(state!=='play')return;
