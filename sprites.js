@@ -20,7 +20,7 @@ function figure(o,ph,atk){
   const c=cv(128,160),g=c.getContext('2d');
   const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   const C=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
-  const skin=o.skin||'#f0c59a',boot='#33281c';
+  const skin=o.skin||'#f0c59a',boot=o.boot||'#33281c';
   const s1=Math.sin(ph),amp=atk?.35:.72;
   const drop=atk?2:34*(1-Math.cos(amp*Math.abs(s1)));
   const lean=atk?.08:.03+Math.sin(ph*2)*.012;
@@ -37,7 +37,10 @@ function figure(o,ph,atk){
   leg(54,ph+Math.PI,dark);
   up(()=>{g.save();g.translate(56,78);g.rotate(atk?.25:-s1*.6);R(-6,-3,12,27,bodyD);C(0,27,5.5,skin);g.restore();});
   up(()=>{
-    R(40,68,48,50,o.body);R(40,68,48,6,shade(o.body,16));R(40,111,48,7,bodyD);
+    const ex=o.fat?7:0,tg=g.createLinearGradient(40-ex,0,88+ex,0);tg.addColorStop(0,shade(o.body,24));tg.addColorStop(.5,o.body);tg.addColorStop(1,shade(o.body,-36));
+    R(40-ex,68,48+2*ex,50,tg);R(40-ex,68,48+2*ex,6,shade(o.body,22));R(40-ex,111,48+2*ex,7,bodyD);R(47-ex,78,3,26,shade(o.body,-16));
+    if(o.vest){R(44-ex,70,17,38,o.vest);R(67+ex,70,17,38,o.vest);R(46-ex,92,13,10,shade(o.vest,-24));R(69+ex,92,13,10,shade(o.vest,-24));}
+    if(o.pads){R(33-ex,64,19,12,shade(o.body,-38));R(76+ex,64,19,12,shade(o.body,-38));R(33-ex,64,19,3,shade(o.body,-12));R(76+ex,64,19,3,shade(o.body,-12));}
     R(40,104,48,8,'#4a3520');R(60,104,9,8,'#d9b13b');
     if(o.cross){R(55,82,18,6,'#d12');R(61,76,6,18,'#d12');}
     if(o.medals){C(52,84,5,'#e8c547');C(66,84,5,'#e8c547');R(30,68,20,9,'#e8c547');R(80,68,20,9,'#e8c547');}
@@ -48,9 +51,16 @@ function figure(o,ph,atk){
   up(()=>{
     if(o.scarf){R(42,68,44,10,o.scarf);g.fillStyle=o.scarf;g.beginPath();const w=Math.sin(ph*2)*4;g.moveTo(46,72);g.lineTo(34-w,88);g.lineTo(40-w*1.4,100);g.lineTo(52,80);g.fill();}
     g.save();g.translate(0,Math.sin(ph*2)*1.2+(atk?-1:0));
-    C(64,46,26,skin);C(72,44,3.5,'#222');C(86,44,3.5,'#222');
+    const hg=g.createRadialGradient(56,36,3,64,46,30);hg.addColorStop(0,shade(skin,20));hg.addColorStop(1,shade(skin,-34));
+    C(52,50,6,shade(skin,-26));C(64,46,26,hg);C(93,51,4.5,shade(skin,-10));
+    if(o.beard){g.fillStyle=o.beard;g.beginPath();g.arc(72,54,18,.2,Math.PI-.2);g.fill();}
+    if(o.hair){g.fillStyle=o.hair;g.beginPath();g.arc(64,42,26,Math.PI,0);g.lineTo(90,36);g.lineTo(40,36);g.fill();R(38,38,9,16,o.hair);}
+    C(72,44,5,'#fff');C(86,44,5,'#fff');C(74,44,3,'#222');C(88,44,3,'#222');C(80,58,4,'rgba(210,90,70,.22)');
     if(atk)R(72,54,13,7,'#5a1a10');else R(72,57,13,3,'#8a4a35');
     if(o.angry){g.strokeStyle='#222';g.lineWidth=3;g.beginPath();g.moveTo(66,35);g.lineTo(77,39);g.moveTo(82,39);g.lineTo(91,35);g.stroke();}
+    if(o.stache)R(70,52,20,5,o.stache);
+    if(o.glasses){g.strokeStyle='#1a1a1a';g.lineWidth=2.5;g.beginPath();g.arc(72,44,7.5,0,7);g.moveTo(93.5,44);g.arc(86,44,7.5,0,7);g.moveTo(64.5,44);g.lineTo(54,46);g.stroke();}
+    if(o.goggles){R(36,42,26,5,'#3a3a3a');R(60,40,38,10,'#3a3a3a');C(72,45,6,'#9fd8e8');C(87,45,6,'#9fd8e8');C(70,43,2,'#fff');C(85,43,2,'#fff');}
     const hs=o.hs||'helm',hc=o.hat;
     if(hs==='helm'||hs==='cap'){
       g.fillStyle=hc;g.beginPath();g.arc(64,38,hs==='cap'?28:30,Math.PI,0);g.fill();
@@ -91,6 +101,10 @@ function figure(o,ph,atk){
     }
     if(o.shield){R(80,60,36,84,'#8d9598');R(86,68,24,8,'#333');g.strokeStyle='#596063';g.lineWidth=4;g.strokeRect(82,62,32,80);}
   });
+  g.globalCompositeOperation='source-atop';
+  const vg=g.createLinearGradient(30,0,110,0);vg.addColorStop(0,'rgba(255,248,225,.16)');vg.addColorStop(.5,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,0,.24)');g.fillStyle=vg;g.fillRect(0,0,128,160);
+  const bg=g.createLinearGradient(0,60,0,160);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(20,10,0,.22)');g.fillStyle=bg;g.fillRect(0,0,128,160);
+  g.globalCompositeOperation='source-over';
   return c;
 }
 function tankArt(i){
@@ -159,21 +173,21 @@ const OUTFITS=[
 function applyLook(){
   const c=save.ch||{},ok=it=>!it.a||!!(save.ach&&save.ach[it.a]),pk=(L,i)=>{const it=L[i|0];return it&&ok(it)?it:L[0];};
   const sk=pk(SKINS,c.s),h=pk(HATS,c.h),o=pk(OUTFITS,c.o);
-  OPT.player=Object.assign({gun:'hold',pack:'#8a6a3f'},o.o,{skin:sk.c,hs:h.k});
+  OPT.player=Object.assign({gun:'hold',pack:'#8a6a3f',hair:'#4a2f1e',pads:1},o.o,{skin:sk.c,hs:h.k});
 }
 const OPT={
   player:{body:'#3f7a68',pants:'#2f5a4d',hat:'#5c8f55',scarf:'#c23b2a',pack:'#8a6a3f',gun:'hold'},
   inf:{body:'#a5683c',pants:'#7d4d2c',hat:'#7a4327',gun:'rifle',angry:1},
-  runner:{body:'#b8862f',pants:'#6d5323',hat:'#c23b2a',gun:'knife',angry:1},
-  shield:{body:'#6f6a5c',pants:'#4f4b40',hat:'#565347',shield:1,angry:1,gun:'hold'},
-  sniper:{body:'#6d5a7a',pants:'#4e3f58',hat:'#3f3348',gun:'long',band:'#c23b2a'},
-  bomber:{body:'#8c3428',pants:'#4a2a22',hat:'#2b2b2b',gun:'bomb',angry:1},
-  medic:{body:'#e8e2d0',pants:'#a5683c',hat:'#f4f0e4',cross:1,pack:'#eeeeee'},
-  general:{body:'#5a2a2a',pants:'#38201f',hat:'#7a2020',cap:1,medals:1,gun:'rifle',angry:1,scarf:'#e8c547'},
-  grenadier:{body:'#4f6b8a',pants:'#384d63',hat:'#2f4256',belt:1,gun:'nade',angry:1},
-  gunner:{body:'#8a5a44',pants:'#5d3b2c',hat:'#3b3b3b',pack:'#555555',gun:'mini',angry:1,band:'#e8c547'},
+  runner:{body:'#b8862f',pants:'#6d5323',hat:'#c23b2a',gun:'knife',angry:1,hs:'beanie',boot:'#5a3a22'},
+  shield:{body:'#6f6a5c',pants:'#4f4b40',hat:'#565347',shield:1,angry:1,gun:'hold',pads:1,boot:'#2b2b2b'},
+  sniper:{body:'#6d5a7a',pants:'#4e3f58',hat:'#3f3348',gun:'long',band:'#c23b2a',hs:'cap',glasses:1,hair:'#2b2018'},
+  bomber:{body:'#8c3428',pants:'#4a2a22',hat:'#2b2b2b',gun:'bomb',angry:1,hs:'none',hair:'#1a1a1a',stache:'#1a1a1a'},
+  medic:{body:'#e8e2d0',pants:'#a5683c',hat:'#f4f0e4',cross:1,pack:'#eeeeee',hs:'cap',glasses:1,hair:'#8a6a3a'},
+  general:{body:'#5a2a2a',pants:'#38201f',hat:'#7a2020',cap:1,medals:1,gun:'rifle',angry:1,scarf:'#e8c547',hs:'cap',beard:'#cfcfcf',boot:'#1a1210'},
+  grenadier:{body:'#4f6b8a',pants:'#384d63',hat:'#2f4256',belt:1,gun:'nade',angry:1,vest:'#2f4256',pads:1},
+  gunner:{body:'#8a5a44',pants:'#5d3b2c',hat:'#3b3b3b',pack:'#555555',gun:'mini',angry:1,band:'#e8c547',hs:'none',hair:'#2a2a2a',fat:1,beard:'#3a2a1c',boot:'#222222'},
   ninja:{body:'#2c2c38',pants:'#1f1f28',hat:'#2c2c38',mask:'#2c2c38',gun:'katana',scarf:'#8d2bd1'},
-  engineer:{body:'#c9772f',pants:'#5b4a34',hat:'#f2c21a',pack:'#777777',gun:'wrench'},
+  engineer:{body:'#c9772f',pants:'#5b4a34',hat:'#f2c21a',pack:'#777777',gun:'wrench',goggles:1,stache:'#5a3a1c'},
   splitter:{body:'#c59b68',pants:'#8a5a2a',hat:'#c59b68',fold:1,angry:1},
   mini:{body:'#e8c98a',pants:'#8a5a2a',hat:'#8a5a2a',gun:'knife',angry:1}
 };
