@@ -20,7 +20,7 @@ function figure(o,ph,atk){
   const c=cv(128,160),g=c.getContext('2d');
   const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   const C=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
-  const skin='#f0c59a',boot='#33281c';
+  const skin=o.skin||'#f0c59a',boot='#33281c';
   const s1=Math.sin(ph),amp=atk?.35:.72;
   const drop=atk?2:34*(1-Math.cos(amp*Math.abs(s1)));
   const lean=atk?.08:.03+Math.sin(ph*2)*.012;
@@ -51,8 +51,20 @@ function figure(o,ph,atk){
     C(64,46,26,skin);C(72,44,3.5,'#222');C(86,44,3.5,'#222');
     if(atk)R(72,54,13,7,'#5a1a10');else R(72,57,13,3,'#8a4a35');
     if(o.angry){g.strokeStyle='#222';g.lineWidth=3;g.beginPath();g.moveTo(66,35);g.lineTo(77,39);g.moveTo(82,39);g.lineTo(91,35);g.stroke();}
-    g.fillStyle=o.hat;g.beginPath();g.arc(64,38,30,Math.PI,0);g.fill();R(31,35,68,7,o.hat);R(31,35,68,3,shade(o.hat,18));
-    if(o.cap){R(66,34,40,7,'#222');C(64,20,6,'#e8c547');}
+    const hs=o.hs||'helm',hc=o.hat;
+    if(hs==='helm'||hs==='cap'){
+      g.fillStyle=hc;g.beginPath();g.arc(64,38,hs==='cap'?28:30,Math.PI,0);g.fill();
+      if(hs==='helm'){R(31,35,68,7,hc);R(31,35,68,3,shade(hc,18));}else{R(40,34,48,5,shade(hc,-14));R(66,34,40,7,shade(hc,-34));}
+      if(o.cap){R(66,34,40,7,'#222');C(64,20,6,'#e8c547');}
+    }else if(hs==='beanie'){
+      g.fillStyle=hc;g.beginPath();g.arc(64,40,27,Math.PI,0);g.fill();R(37,34,54,8,shade(hc,-22));for(let k=0;k<4;k++)R(44+k*11,30,4,5,shade(hc,-30));C(64,12,6,'#f4ead2');
+    }else if(hs==='cowboy'){
+      R(24,34,80,6,'#7a5433');R(24,34,80,2,'#9a6a3c');R(44,12,40,23,'#8a5f38');R(44,28,40,5,'#3a2c1e');
+    }else if(hs==='top'){
+      R(34,34,60,6,'#262626');R(46,4,36,31,'#303030');R(46,26,36,5,'#c23b2a');
+    }else if(hs==='crown'){
+      R(42,26,44,10,'#e8c547');g.fillStyle='#e8c547';for(let k=0;k<4;k++){g.beginPath();g.moveTo(42+k*11,26);g.lineTo(47+k*11,12);g.lineTo(53+k*11,26);g.fill();}C(64,30,2.5,'#c23b2a');
+    }
     if(o.band)R(36,26,56,7,o.band);
     if(o.cross){R(59,14,10,4,'#d12');R(62,11,4,10,'#d12');}
     if(o.mask){R(38,48,56,24,o.mask);R(70,41,26,8,skin);C(74,45,3,'#222');C(88,45,3,'#222');}
@@ -132,6 +144,23 @@ function shredderArt(i){
   R(8,90+sh,30,100,'#2b2e35');R(218,90-sh,30,100,'#2b2e35');
   return c;
 }
+/* внешность героя: выбор в save.ch {s,h,o}; поле a — id достижения, которое открывает предмет */
+const SKINS=[{n:'Светлая',c:'#f0c59a'},{n:'Загорелая',c:'#d9a066'},{n:'Смуглая',c:'#a8714a'},{n:'Тёмная',c:'#6f4a33'},{n:'Бумажная',c:'#efe3c4',a:'k100'},{n:'Зелёная',c:'#9ccf7a',a:'w10'},{n:'Золотая',c:'#e8c547',a:'win'}];
+const HATS=[{n:'Каска',k:'helm'},{n:'Кепка',k:'cap'},{n:'Без шапки',k:'none'},{n:'Шапка',k:'beanie',a:'first'},{n:'Ковбойская',k:'cowboy',a:'k100'},{n:'Цилиндр',k:'top',a:'streak'},{n:'Корона',k:'crown',a:'win'}];
+const OUTFITS=[
+  {n:'Зелёная форма',o:{body:'#3f7a68',pants:'#2f5a4d',hat:'#5c8f55',scarf:'#c23b2a'}},
+  {n:'Пустынная',a:'w5',o:{body:'#b8975a',pants:'#8a6f3f',hat:'#a08048',scarf:'#7a4327'}},
+  {n:'Зимняя',a:'w10',o:{body:'#d9dde0',pants:'#8a97a3',hat:'#aab6c0',scarf:'#3f6a80'}},
+  {n:'Лесной камуфляж',a:'trip',o:{body:'#4f5f2f',pants:'#3a4624',hat:'#59633a',scarf:'#8a4a2a',belt:1}},
+  {n:'Командир',a:'k500',o:{body:'#a8432f',pants:'#4a2a22',hat:'#7a2f22',scarf:'#e8c547'}},
+  {n:'Спецназ',a:'streak',o:{body:'#2b2f38',pants:'#1f2228',hat:'#3a3f4b',scarf:'#c23b2a'}},
+  {n:'Золотой генерал',a:'win',o:{body:'#c8a43a',pants:'#5a4a2a',hat:'#e8c547',scarf:'#8a1f1f',medals:1}}
+];
+function applyLook(){
+  const c=save.ch||{},ok=it=>!it.a||!!(save.ach&&save.ach[it.a]),pk=(L,i)=>{const it=L[i|0];return it&&ok(it)?it:L[0];};
+  const sk=pk(SKINS,c.s),h=pk(HATS,c.h),o=pk(OUTFITS,c.o);
+  OPT.player=Object.assign({gun:'hold',pack:'#8a6a3f'},o.o,{skin:sk.c,hs:h.k});
+}
 const OPT={
   player:{body:'#3f7a68',pants:'#2f5a4d',hat:'#5c8f55',scarf:'#c23b2a',pack:'#8a6a3f',gun:'hold'},
   inf:{body:'#a5683c',pants:'#7d4d2c',hat:'#7a4327',gun:'rifle',angry:1},
@@ -148,6 +177,7 @@ const OPT={
   splitter:{body:'#c59b68',pants:'#8a5a2a',hat:'#c59b68',fold:1,angry:1},
   mini:{body:'#e8c98a',pants:'#8a5a2a',hat:'#8a5a2a',gun:'knife',angry:1}
 };
+applyLook();
 const BIG={tank:{fn:tankArt,n:4,atk:-1,col:'#8b5a36'},turret:{fn:turretArt,n:2,atk:1,col:'#8b3b2b'},heli:{fn:heliArt,n:4,atk:-1,col:'#6d7a44'},shredder:{fn:shredderArt,n:4,atk:-1,col:'#4a4e57'}};
 function buildArt(k){
   const B=BIG[k],cvs=[];

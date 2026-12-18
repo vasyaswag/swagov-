@@ -1,5 +1,5 @@
 /* ---------- интерфейс ---------- */
-const SCREENS=['menu','how','settings','fsetup','pause','pick','shop','end'];
+const SCREENS=['menu','how','settings','fsetup','chars','pause','pick','shop','end'];
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 /* пелена погоды: круг обзора вокруг героя, двигается только transform */
 const haze=document.createElement('div'),hazeV=new THREE.Vector3();
@@ -144,6 +144,7 @@ function finish(win){
   const fr=!!G.free;
   if(fr){if(G.score>(save.bestFree||0)){save.bestFree=G.score;store();}}
   else if(G.score>save.best){save.best=G.score;store();}
+  runStats(win);
   $('endt').textContent=fr?'Бой окончен':win?'Победа!':'Боец смят';
   const rows=fr?[['Время боя',mmss(G.time)],['Убито врагов',G.kills],['Очки',G.score],['Рекорд режима',save.bestFree||0],['Лучшая серия',G.best],['Урон',Math.round(G.dmgDone)]]
     :[['Волна',G.wave],['Очки',G.score],['Рекорд',save.best],['Убито врагов',G.kills],['Лучшая серия',G.best],['Урон',Math.round(G.dmgDone)],['Время боя',mmss(G.time)]];
@@ -156,6 +157,7 @@ function pause(){if(state==='play')setState('pause');}
 const ACT={
   start:()=>newGame(),
   again:()=>lastMode==='free'?newGame(null,true):newGame(),
+  chars:()=>{renderChars();setState('chars');},
   free:()=>{prev='menu';$('fnote').textContent='';setState('fsetup');},
   freecfg:()=>{clearWorld();demo();$('fnote').textContent='';setState('fsetup');},
   gofree:()=>{

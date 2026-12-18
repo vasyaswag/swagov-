@@ -41,7 +41,7 @@ function buildFree(){
   [['finf','inf'],['fgod','god'],['felite','elite'],['fcards','cards']].forEach(([id,k])=>{$(id).checked=!!FC[k];$(id).addEventListener('change',e=>{FC[k]=e.target.checked?1:0;saveFree();});});
 }
 function initMenuUI(){
-  $('ic1').src=$('icc').src=iconURL('player');
+  $('ic1').src=$('icc').src=$('ic3').src=iconURL('player');
   const hc=cv(150,84),g=hc.getContext('2d');
   [['gunner',0],['inf',46],['ninja',92]].forEach(([k,x])=>g.drawImage(ART[k].cv,x,2,64,80));
   $('ic2').src=hc.toDataURL();
@@ -50,3 +50,39 @@ function initMenuUI(){
   buildFree();bindSeg();
 }
 
+
+/* ---------- редактор персонажа ---------- */
+const lookOpen=it=>!it.a||!!(save.ach&&save.ach[it.a]);
+const achName=id=>(ACH.find(a=>a.id===id)||{}).n||id;
+function refreshPlayerArt(){
+  const d=Object.getOwnPropertyDescriptor(ART,'player');
+  if(d&&d.value)d.value.f.forEach(a=>a.forEach(t=>t.dispose()));
+  delete iconCache.player; applyLook();
+  Object.defineProperty(ART,'player',{configurable:true,enumerable:true,get(){const v=buildArt('player');Object.defineProperty(ART,'player',{value:v,enumerable:true});return v;}});
+  const u=iconURL('player');['ic1','icc','ic3'].forEach(id=>{const e=$(id);if(e)e.src=u;});
+}
+function chipRow(host,list,key){
+  host.innerHTML='';
+  list.forEach((it,i)=>{
+    const open=lookOpen(it),b=document.createElement('button');b.type='button';
+    b.className='chip'+(open?'':' lock')+(((save.ch||{})[key]|0)===i?' on':'');
+    b.innerHTML='<span>'+(open?'':'🔒 ')+it.n+'</span>';
+    b.onclick=()=>{
+      if(!open){toast('🔒 «'+it.n+'»: достижение «'+achName(it.a)+'»');snd('block');return;}
+      save.ch=Object.assign({s:0,h:0,o:0},save.ch); save.ch[key]=i; store(); refreshPlayerArt(); renderChars(); snd('block');
+    };
+    host.appendChild(b);
+  });
+}
+function renderChars(){
+  save.ch=Object.assign({s:0,h:0,o:0},save.ch);
+  chipRow($('chS'),SKINS,'s'); chipRow($('chH'),HATS,'h'); chipRow($('chO'),OUTFITS,'o');
+  const g=$('chprev').getContext('2d'); g.clearRect(0,0,128,160); g.drawImage(ART.player.cv,0,0);
+  const host=$('chAll'); host.innerHTML=''; let n=0;
+  ACH.forEach(a=>{
+    const done=!!(save.ach&&save.ach[a.id]); if(done)n++;
+    const b=document.createElement('button');b.type='button';b.className='chip'+(done?' on':' lock');
+    b.innerHTML='<span>'+(done?'🏅 ':'🔒 ')+a.n+'</span>'; b.onclick=()=>toast(a.n+': '+a.d); host.appendChild(b);
+  });
+  $('chA').textContent=n+' / '+ACH.length;
+}

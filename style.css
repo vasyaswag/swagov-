@@ -172,3 +172,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 
 .locsel{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.7em;font-weight:700;color:#f4ead2;text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .locsel select{max-width:100%}
+
+.chip.lock{opacity:.55;filter:grayscale(.6)}
+.toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1.5deg);z-index:60;padding:.6em 1em;background:#e8c98a;color:#3a2c1e;border:2px dashed #8a5a2a;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:toastIn .35s ease-out;pointer-events:none;max-width:90vw;text-align:center}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px) rotate(-1.5deg)}}

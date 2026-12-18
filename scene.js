@@ -223,7 +223,7 @@ function setLoc(i){
 function unlockLocs(done){
   let name=null;
   for(let i=(save.locMax|0)+1;i<LOCS.length;i++)if(done>=LOCS[i].need){save.locMax=i;name=LOCS[i].name;}
-  if(name){store();fillLocSel();}
+  if(name){store();fillLocSel();checkAchs();}
   return name;
 }
 const mloc=$('mloc');
@@ -232,7 +232,7 @@ function fillLocSel(){
   LOCS.forEach((l,i)=>{const o=document.createElement('option');o.value=i;const open=i<=(save.locMax|0);o.disabled=!open;o.textContent=open?l.name:'🔒 '+l.name+' — пройти '+l.need+' волн';mloc.appendChild(o);});
   mloc.value=clamp(save.loc|0,0,save.locMax|0);
 }
-if(mloc)mloc.onchange=function(){save.loc=+this.value;store();};
+if(mloc)mloc.onchange=function(){save.loc=+this.value;store();if(!P&&state==='menu'){clearWorld();setLoc(save.loc);demo();}};
 fillLocSel();
 
 const barrelGeo=new THREE.CylinderGeometry(.55,.55,1.2,12);

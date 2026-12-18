@@ -40,6 +40,7 @@
    <button class="mode cont" data-a="cont" id="bcont" hidden><img alt="" id="icc"><span><b class="stencil">Продолжить</b><small id="bconts"></small></span></button>
    <button class="mode" data-a="start"><img alt="" id="ic1"><span><b class="stencil">Кампания</b><small>20 волн и 4 босса</small></span></button>
    <button class="mode dark" data-a="free"><img alt="" id="ic2"><span><b class="stencil">Свободный режим</b><small>Орды врагов, свои правила</small></span></button>
+    <button class="mode" data-a="chars"><img alt="" id="ic3"><span><b class="stencil">Персонаж</b><small>Кожа, головные уборы, одежда</small></span></button>
     <label class="set locsel">🗺 Локация <select id="mloc"></select></label>
   </div>
   <div class="row2"><span class="lbl">Сложность</span><div class="seg" data-seg="diff"><button data-v="0">Обычная</button><button data-v="1">Сложная</button><button data-v="2">Кошмар</button></div></div>
@@ -104,6 +105,18 @@
  </div>
  <p id="fnote"></p>
  <div class="foot"><button class="btn stencil" data-a="menu">Назад</button><button class="btn main stencil" data-a="gofree">В бой</button></div>
+</div></div>
+
+<div class="screen" id="chars" hidden><div class="panel wide">
+ <h2 class="stencil">Персонаж</h2>
+ <div class="pbody">
+  <section class="box"><canvas id="chprev" width="128" height="160" style="display:block;margin:0 auto;height:160px;max-width:100%"></canvas></section>
+  <section class="box"><h3>Кожа</h3><div class="chips" id="chS"></div></section>
+  <section class="box"><h3>Головной убор</h3><div class="chips" id="chH"></div></section>
+  <section class="box"><h3>Одежда</h3><div class="chips" id="chO"></div></section>
+  <section class="box"><h3>Достижения <small id="chA"></small></h3><div class="chips" id="chAll"></div></section>
+ </div>
+ <div class="foot"><button class="btn main stencil" data-a="menu">Готово</button></div>
 </div></div>
 
 <div class="screen" id="pick" hidden><div class="panel">

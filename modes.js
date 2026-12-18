@@ -48,7 +48,7 @@ function magSize(i){return Math.round(WEAP[i].mag*S.clip*(1+P.lvl[i]*.15));}
 
 function nextWave(){
   G.wave++; const w=G.wave;
-  spawnBarrels(); const nl=unlockLocs(w-1);
+  spawnBarrels(); const nl=unlockLocs(w-1); save.mw=Math.max(save.mw|0,w); checkAchs();
   const D=DIFF[G.diff];
   let budget=Math.round((12+w*6)*D.n);
   const FRESH={2:'runner',3:'shield',4:'sniper',6:'grenadier',7:'bomber',8:'ninja',9:'medic',11:'gunner',12:'splitter',13:'engineer'};
